@@ -1,0 +1,104 @@
+﻿@model LightNovel.Models.ApplicationUser
+@{
+    ViewData["Title"] = "User Profile";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/userIndex.css" />
+}
+
+<partial name="_ProfileNav" model='ViewData["User"] as LightNovel.Models.ApplicationUser' />
+
+<div class="container mt-4">
+    <div id="userProfile">
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger">
+                <i class="fas fa-exclamation-circle me-2"></i> @TempData["ErrorMessage"]
+            </div>
+        }
+
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success">
+                <i class="fas fa-check-circle me-2"></i> @TempData["SuccessMessage"]
+            </div>
+        }
+
+        <div class="bg-dark rounded p-4 border border-secondary">
+            <div class="row">
+                <div class="col-md-4 mb-4 mb-md-0">
+                    <div class="card bg-dark text-light border-secondary">
+                        <img id="profileImage" src="/images/default-user.png" 
+                             class="card-img-top" alt="Profile Image"
+                             style="height: 375px; object-fit: cover;">
+                        <div class="card-body">
+                            <h5 id="displayName" class="card-title">Loading...</h5>
+                            <p id="userName" class="card-text text-secondary">Loading...</p>
+                            <a href="@Url.Action("UpdateProfile")" class="btn btn-outline-primary">
+                                <i class="fas fa-edit me-1"></i> Update Profile
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-8">
+                    <h3 class="text-light mb-3">Profile Information</h3>
+                    <div class="card bg-dark text-light border-secondary mb-3">
+                        <div class="card-body">
+                            <div class="mb-3">
+                                <h6 class="text-secondary">Email</h6>
+                                <p id="userEmail" class="mb-0">Loading...</p>
+                            </div>
+                            <div class="mb-3">
+                                <h6 class="text-secondary">Member Since</h6>
+                                <p id="registered" class="mb-0">Loading...</p>
+                            </div>
+                            <div class="mb-3">
+                                <h6 class="text-secondary">Last Active</h6>
+                                <p id="lastActivity" class="mb-0">Loading...</p>
+                            </div>
+                            <div>
+                                <h6 class="text-secondary">About</h6>
+                                <p id="about" class="mb-0">Loading...</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <div class="card bg-dark text-light border-secondary h-100">
+                                <div class="card-body">
+                                    <h5 class="card-title">
+                                        <i class="fas fa-book me-2"></i> Library
+                                    </h5>
+                                    <p class="card-text">Manage your favorite novels collection.</p>
+                                    <a href="@Url.Action("Library")" class="btn btn-outline-info">
+                                        <i class="fas fa-arrow-right me-1"></i> View Library
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="card bg-dark text-light border-secondary h-100">
+                                <div class="card-body">
+                                    <h5 class="card-title">
+                                        <i class="fas fa-history me-2"></i> Reading History
+                                    </h5>
+                                    <p class="card-text">View your reading history and continue where you left off.</p>
+                                    <a href="@Url.Action("History")" class="btn btn-outline-info">
+                                        <i class="fas fa-arrow-right me-1"></i> View History
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/userIndex.js"></script>
+}

@@ -1,0 +1,84 @@
+﻿@using System.Security.Claims
+@{
+    ViewData["Title"] = "Reviews";
+}
+
+<div class="container my-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="/">Home</a></li>
+            <li class="breadcrumb-item"><a href="#" id="novelLink">Novel</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Reviews</li>
+        </ol>
+    </nav>
+
+    <div class="row">
+        <div class="col-md-4 mb-4">
+            <div class="card shadow-sm bg-dark text-light">
+                <div class="card-body text-center">
+                    <img id="novelCover" src="/images/placeholder-image.png" class="img-fluid rounded mb-3 novel-cover-img" alt="Novel Cover" style="max-height: 300px; display:none;">
+                    <div class="bg-secondary text-white p-5 mb-3 rounded placeholder-glow novel-cover-placeholder" style="min-height:300px; display:block;"><span class="placeholder col-12"></span></div>
+
+                    <h4 id="novelTitle">Loading...</h4>
+                    <p class="text-muted" id="novelAuthor">by Loading...</p>
+
+                    <div class="mb-2">
+                        <div class="mb-1" id="novelRating">
+                            <!-- Stars will be populated by JS -->
+                        </div>
+                        <div class="text-muted small" id="novelRatingTextInfo">Loading rating...</div>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <a href="#" id="novelDetailsLink" class="btn btn-outline-primary disabled">
+                            <i class="bi bi-book"></i> Novel Details
+                        </a>
+                        <a href="#" id="chapterListLink" class="btn btn-outline-secondary disabled">
+                            <i class="bi bi-list-ol"></i> Chapter List
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-8">
+            <div class="card shadow-sm mb-4 bg-dark text-light">
+                <div class="card-header bg-success text-white">
+                    <h4 class="mb-0">Write or Update Your Review</h4>
+                </div>
+                <div class="card-body" id="reviewFormContainer">
+                    <p class="text-muted">Loading review form...</p>
+                </div>
+            </div>
+
+            <div class="card shadow-sm bg-dark text-light">
+                <div class="card-header bg-light text-light">
+                    <h4 class="mb-0">All Reviews (<span id="reviewCount">0</span>)</h4>
+                </div>
+                <div class="card-body" id="reviewsList">
+                    <p class="text-muted text-center py-3">Loading reviews...</p>
+                </div>
+                <nav aria-label="Page navigation">
+                    <div class="d-flex justify-content-center align-items-center p-3">
+                        <ul class="pagination mb-0 me-3" id="reviewsPagination"></ul>
+                        <div class="small text-muted" id="reviewsPageInfo"></div>
+                    </div>
+                </nav>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        window.viewData = {
+            novelId: @Json.Serialize((int)ViewData["NovelId"])
+        };
+        window.authInfo = {
+            isAuthenticated: @Json.Serialize(User.Identity.IsAuthenticated),
+            isAdmin: @Json.Serialize(User.IsInRole("Admin")),
+            userId: @Json.Serialize(User.FindFirstValue(System.Security.Claims.ClaimTypes.NameIdentifier))
+        };
+    </script>
+    <script src="~/js/novel-view-manager.js" asp-append-version="true"></script>
+}

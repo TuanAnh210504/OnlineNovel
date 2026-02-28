@@ -1,0 +1,25 @@
+﻿@{
+    ViewData["Title"] = "Promo Code History";
+}
+<div class="container-fluid">
+    <h1 class="mt-4">Promo Code Redemption History</h1>
+    <div class="card mb-4">
+        <div class="card-header"><i class="fas fa-tags"></i> Recent Redemptions</div>
+        <div class="card-body">
+            <div id="loadingIndicatorPromo" class="text-center" style="display:none;"><div class="spinner-border"></div></div>
+            <div id="errorDisplayPromo" class="alert alert-danger" style="display:none;"></div>
+            <div class="table-responsive">
+                <table class="table table-bordered table-dark text-white" id="promoTable" style="display:none;" width="100%">
+                    <thead><tr><th>Promo Code</th><th>User</th><th>Redeemed Date</th><th>Actions</th></tr></thead>
+                    <tbody id="promoTableBody"></tbody>
+                </table>
+            </div>
+            <nav id="paginationNavPromo"></nav>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    @* DataTables scripts if you re-enable it *@
+    <script src="~/js/admin-account-management.js" asp-append-version="true"></script>
+    <script>$(document).ready(function() { window.initPromoCodeHistoryPage(); });</script>
+}

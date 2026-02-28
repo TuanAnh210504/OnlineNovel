@@ -1,0 +1,73 @@
+﻿@model LightNovel.Models.ApplicationUser
+
+@{
+    ViewData["Title"] = "Reading History";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/userHistory.css" />
+}
+
+<partial name="_ProfileNav" model='ViewData["User"] as LightNovel.Models.ApplicationUser' />
+
+<div class="container mt-4">
+    <div class="mb-4">
+        <div class="d-flex justify-content-between align-items-center">
+            <h2 class="category-title text-white">Reading History</h2>
+            <p class="text-light">Track your reading progress across different novels.</p>
+        </div>
+    </div>
+
+    <div id="historyContent">
+        <div id="emptyHistoryMessage" style="display: none;">
+            <div class="alert alert-dark text-light border-secondary">
+                <i class="fas fa-info-circle me-2"></i> You haven't read any chapters yet.
+            </div>
+        </div>
+        
+        <div id="historyList">
+            <!-- Mẫu thẻ lịch sử - sẽ được tự động thay thế bởi script -->
+        </div>
+    </div>
+
+    <div id="paginationContainer" class="mt-4">
+        <!-- Phân trang sẽ được tạo bằng JavaScript -->
+    </div>
+
+    <!-- Mẫu dữ liệu cho JavaScript -->
+    <template id="historyItemTemplate">
+        <div class="card bg-dark text-white mb-3 update-card">
+            <div class="row g-0">
+                <div class="col-md-3 col-lg-2">
+                    <img src="" class="history-cover img-fluid rounded-start h-100"
+                         alt="" style="object-fit: cover;" 
+                         onerror="this.src='/images/default-cover.jpg'">
+                </div>
+                <div class="col-md-9 col-lg-10">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <h5 class="history-title card-title"></h5>
+                            <small class="history-date text-secondary"></small>
+                        </div>
+                        
+                        <div class="history-chapter-info">
+                            <span class="badge bg-primary">Chapter <span class="history-chapter-number"></span></span>
+                            <span class="history-chapter-title"></span>
+                        </div>
+
+                        <div class="d-flex justify-content-end">
+                            <a href="" class="history-link btn btn-outline-primary">
+                                <i class="fas fa-book-open me-1"></i> Continue Reading
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </template>
+</div>
+
+@section Scripts {
+    <script src="~/js/userHistory.js"></script>
+}

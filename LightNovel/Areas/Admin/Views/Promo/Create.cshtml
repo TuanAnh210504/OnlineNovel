@@ -1,0 +1,78 @@
+﻿@{
+    ViewData["Title"] = "Create Promo Code";
+    // Không cần @model nữa
+}
+
+<div class="container-fluid">
+    <h1 class="h3 mb-2 text-gray-800">Create New Promo Code</h1>
+    <p class="mb-4">Create a new promotional code for users to redeem NovelCoins.</p>
+
+    <div class="card shadow mb-4">
+        <div class="card-header py-3">
+            <h6 class="m-0 font-weight-bold text-primary">Promo Code Details</h6>
+        </div>
+        <div class="card-body">
+            <!-- Chuyển thành form thường với ID -->
+            <form id="createPromoForm" method="post">
+                @Html.AntiForgeryToken() <!-- Quan trọng cho việc gửi token -->
+                <!-- Chỗ hiển thị lỗi tổng hợp từ server -->
+                <div id="form-summary-errors" class="text-danger mb-3" style="display:none;"></div>
+
+                <div class="form-group mb-3">
+                    <label for="Code" class="control-label text-light">Code</label>
+                    <input id="Code" name="Code" class="form-control" placeholder="WELCOME10" maxlength="20" />
+                    <span id="Code-error" class="text-danger field-validation-error"></span>
+                    <small class="form-text text-muted">Unique code users will enter to redeem coins (max 20 characters)</small>
+                </div>
+
+                <div class="form-group mb-3">
+                    <label for="CoinsAmount" class="control-label text-light">Coins Amount</label>
+                    <input id="CoinsAmount" name="CoinsAmount" type="number" class="form-control" min="1" max="1000" value="100" />
+                    <span id="CoinsAmount-error" class="text-danger field-validation-error"></span>
+                    <small class="form-text text-muted">Number of NovelCoins users will receive (1-1000)</small>
+                </div>
+
+                <div class="form-group mb-3">
+                    <label for="ExpiryDate" class="control-label text-light">Expiry Date</label>
+                    <!-- JavaScript sẽ set giá trị mặc định nếu rỗng -->
+                    <input id="ExpiryDate" name="ExpiryDate" class="form-control" type="datetime-local" />
+                    <span id="ExpiryDate-error" class="text-danger field-validation-error"></span>
+                    <small class="form-text text-muted">Date when this promo code expires</small>
+                </div>
+
+                <div class="form-group form-check mb-3">
+                    <input id="IsActive" name="IsActive" type="checkbox" class="form-check-input" checked />
+                    <label for="IsActive" class="form-check-label text-light">Active</label>
+                    <small class="form-text text-muted d-block">Uncheck to disable this code even before expiry</small>
+                </div>
+
+                <div class="form-group mb-3">
+                    <label for="MaxUses" class="control-label text-light">Maximum Uses</label>
+                    <input id="MaxUses" name="MaxUses" type="number" class="form-control" min="0" value="0" />
+                    <span id="MaxUses-error" class="text-danger field-validation-error"></span>
+                    <small class="form-text text-muted">Maximum number of times this code can be used (0 for unlimited)</small>
+                </div>
+
+                <div class="form-group mb-3">
+                    <label for="Description" class="control-label text-light">Description</label>
+                    <textarea id="Description" name="Description" class="form-control" rows="3" placeholder="Optional description for internal use" maxlength="100"></textarea>
+                    <span id="Description-error" class="text-danger field-validation-error"></span>
+                    <small class="form-text text-muted">Optional description (max 100 characters)</small>
+                </div>
+
+                <div class="form-group">
+                    <a href="@Url.Action("Index")" class="btn btn-secondary">Cancel</a>
+                    <button type="submit" class="btn btn-primary">Create Promo Code</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    window.promoCreatePageConfig = {
+        apiUrl: "@Url.Content("~/api/Admin/PromoApi")", // API endpoint để POST
+        indexUrl: "@Url.Action("Index", "Promo", new { area = "Admin" })" // URL để redirect sau khi thành công
+    };
+</script>
+<script src="~/js/promocreate.js"></script>

@@ -1,0 +1,156 @@
+﻿@model LightNovel.Models.Novel
+@{
+    ViewData["Title"] = "Create Novel";
+}
+
+<h2 class="text-white">@ViewData["Title"]</h2>
+<hr class="text-white" />
+
+@* General error display can still be used for server/AJAX errors *@
+<div id="createNovelErrorDisplay" class="alert alert-danger" style="display:none;"></div>
+
+<form id="createNovelForm" enctype="multipart/form-data">
+    <div class="row">
+        <div class="col-md-8">
+            <div class="form-group mb-3">
+                <label asp-for="Title" class="form-label text-white"></label>
+                <input asp-for="Title" class="form-control bg-secondary text-white" />
+                <span asp-validation-for="Title" class="text-danger"></span>
+            </div>
+            <div class="form-group mb-3">
+                <label asp-for="AuthorName" class="form-label text-white"></label>
+                <input asp-for="AuthorName" class="form-control bg-secondary text-white" />
+                <span asp-validation-for="AuthorName" class="text-danger"></span>
+            </div>
+            <div class="form-group mb-3">
+                <label asp-for="Description" class="form-label text-white"></label>
+                <textarea asp-for="Description" class="form-control bg-secondary text-white" rows="5"></textarea>
+                <span asp-validation-for="Description" class="text-danger"></span>
+            </div>
+            <div class="form-group mb-3">
+                <label asp-for="ReleaseDate" class="form-label text-white"></label>
+                <input asp-for="ReleaseDate" class="form-control bg-secondary text-white" type="date" />
+                <span asp-validation-for="ReleaseDate" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="form-group mb-3">
+                <label class="form-label text-white">Cover Image<span class="text-danger">*</span></label>
+                <img id="coverImagePreview" src="/images/default-cover.jpg" alt="Cover Preview" style="width: 100%; max-width:200px; height: auto; object-fit: cover; margin-bottom: 10px; border: 1px solid #444;" />
+                <input type="file" name="CoverImageFile" id="CoverImageFile" class="form-control form-control-sm bg-secondary text-white" accept="image/*" />
+                @* Placeholder for cover image error *@
+                <span class="text-danger field-validation-error" data-valmsg-for="CoverImageFile" id="coverImageFileError"></span>
+            </div>
+            <div class="form-group mb-3">
+                <label asp-for="SelectedGenres" class="form-label text-white">Genres<span class="text-danger">*</span></label>
+                <p class="mb-1 text-primary small"><strong>Note: Must include ON-GOING or COMPLETE.</strong></p>
+                <select id="SelectedGenres" name="SelectedGenres" class="form-control genre-select-create bg-secondary text-white" multiple="multiple">
+                    @* Options populated by JS *@
+                </select>
+                <small class="form-text text-muted">Start typing to search genres</small>
+                @* Placeholder for genres error *@
+                <span class="text-danger field-validation-error" data-valmsg-for="SelectedGenres" id="selectedGenresError"></span>
+            </div>
+        </div>
+    </div>
+
+    <button type="submit" id="createNovelButton" class="btn btn-primary mt-3">Create</button>
+    <a asp-action="Index" class="btn btn-secondary mt-3">Back to List</a>
+</form>
+
+@section Styles {
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+@* This is where you included the Select2 Bootstrap 5 theme if you downloaded it: *@
+@* <link href="path/to/your/select2-bootstrap-5-theme.min.css" rel="stylesheet" /> *@
+    <style>
+        /* Main Container - ensure it uses dark theme colors */
+        .select2-container--bootstrap-5 .select2-selection--multiple { /* Assuming bootstrap-5 theme */
+            background-color: #343a40; /* Dark input background */
+            border-color: #6c757d; /* Darker border */
+            color: #fff; /* White text for input area */
+            min-height: calc(2.25rem + 2px);
+            padding: 0.375rem 0.75rem;
+            line-height: 1.5;
+        }
+
+            /* Selected Items "pills" */
+            .select2-container--bootstrap-5 .select2-selection--multiple .select2-selection__choice {
+                background-color: #007bff; /* Primary color for pills */
+                border-color: #0056b3;
+                color: #fff; /* White text on pills */
+                margin-top: 0.25rem; /* Adjust spacing */
+            }
+
+            /* Remove Button on pills */
+            .select2-container--bootstrap-5 .select2-selection--multiple .select2-selection__choice__remove {
+                color: black; /* Slightly transparent white for 'x' */
+                margin-right: 0.25rem;
+            }
+
+                .select2-container--bootstrap-5 .select2-selection--multiple .select2-selection__choice__remove:hover {
+                    color: #fff;
+                }
+
+        /* Search input field within the Select2 box */
+        .select2-container--bootstrap-5 .select2-search--inline .select2-search__field {
+            color: #fff !important; /* Make sure typed text is white */
+            background-color: transparent !important;
+        }
+
+        .select2-container--bootstrap-5 .select2-selection--multiple .select2-selection__placeholder {
+            color: #adb5bd; /* Lighter placeholder text */
+        }
+
+
+        /* Dropdown itself */
+        .select2-container--bootstrap-5 .select2-dropdown {
+            background-color: #212529; /* Very dark background for dropdown */
+            border: 1px solid #495057; /* Dark border */
+        }
+
+        /* Dropdown search box */
+        .select2-container--bootstrap-5 .select2-search--dropdown .select2-search__field {
+            background-color: #343a40; /* Dark background for search in dropdown */
+            border: 1px solid #495057;
+            color: #fff; /* White text for search input in dropdown */
+        }
+
+        /* Options in the dropdown */
+        .select2-container--bootstrap-5 .select2-results__option {
+            color: #fff; /* White text for options */
+            background-color: #212529; /* Match dropdown background */
+        }
+        /* Highlighted/hovered option */
+        .select2-container--bootstrap-5 .select2-results__option--highlighted {
+            background-color: #007bff; /* Primary color for highlight */
+            color: #fff;
+        }
+        /* Selected option (when dropdown is reopened) */
+        .select2-container--bootstrap-5 .select2-results__option[aria-selected=true] {
+            background-color: #0d6efd; /* Slightly different blue for already selected */
+            color: #fff;
+        }
+        /* Your checkmark styling (templateResult in JS handles adding the check) */
+
+    </style>
+}
+
+@section Scripts {
+    @await Html.PartialAsync("_ValidationScriptsPartial")
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    <script src="~/js/admin-novel-management.js" asp-append-version="true"></script>
+    <script>
+        $(document).ready(function() {
+            window.initNovelCreatePage();
+            $('#CoverImageFile').on('change', function() {
+                if (this.files && this.files[0]) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) { $('#coverImagePreview').attr('src', e.target.result); }
+                    reader.readAsDataURL(this.files[0]);
+                } else {
+                    $('#coverImagePreview').attr('src', '/images/default-cover.jpg');
+                }
+            });
+        });
+    </script>
+}

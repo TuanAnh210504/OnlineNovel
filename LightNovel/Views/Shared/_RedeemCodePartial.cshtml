@@ -1,0 +1,27 @@
+﻿<div class="card shadow mb-4">
+    <!-- Or however it's styled in your layout -->
+    <div class="card-header py-3">
+        <h6 class="m-0 font-weight-bold text-primary">Redeem Promo Code</h6>
+    </div>
+    <div class="card-body">
+        <div id="globalRedeemMessages"></div> @* For messages from this specific form *@
+        @* Removed TempData checks as this will be JS driven *@
+
+        <form id="globalRedeemPromoCodeForm">
+            @* ADDED UNIQUE ID *@
+            @Html.AntiForgeryToken() @* JS will pick this up *@
+            <div class="input-group">
+                <input type="text" name="promoCode" class="form-control" placeholder="Enter promo code..." required>
+                <div class="input-group-append">
+                    @* Bootstrap 4 style, for BS5 use just button next to input *@
+                    <button class="btn btn-primary" type="submit">
+                        <i class="fas fa-gift me-1"></i> Redeem
+                    </button>
+                </div>
+            </div>
+            <small class="form-text text-muted mt-2">
+                Enter a valid promo code to receive bonus NovelCoins.
+            </small>
+        </form>
+    </div>
+</div>

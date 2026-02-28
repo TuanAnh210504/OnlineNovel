@@ -1,0 +1,67 @@
+﻿@using System.Security.Claims
+@{
+    ViewData["Title"] = "Gift NovelCoins";
+}
+@Html.AntiForgeryToken() @* For the form submission to the API *@
+
+<div class="container my-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h2 class="card-title">Gift NovelCoins to Another User</h2>
+                </div>
+                <div class="card-body text-white">
+                    <div id="giftCoinsMessages"></div> @* For JS success/error messages *@
+                    @if (TempData["ErrorMessage"] != null)
+                    {
+                        <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
+                    }
+
+                    <form id="giftCoinsApiForm">
+                        @* Changed ID for JS targeting *@
+                        @* CSRF token will be added by JS if needed by API, or use @Html.AntiForgeryToken() if form POSTs traditionally *@
+                        <div class="mb-3">
+                            <label for="recipientEmail" class="form-label">Recipient Email Address</label>
+                            <input type="email" class="form-control" id="recipientEmail" name="recipientEmail"
+                                   placeholder="Enter recipient's email" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="giftAmount" class="form-label">NovelCoins Amount</label>
+                            <input type="number" class="form-control" id="giftAmount" name="amount"
+                                   min="1" step="1" required>
+                            <div class="form-text text-white">How many NovelCoins would you like to gift?</div>
+                        </div>
+
+                        <div class="alert alert-info">
+                            <i class="bi bi-info-circle"></i>
+                            <strong>Important:</strong> Once coins are gifted, this action cannot be undone.
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary" id="sendGiftButton">
+                                <i class="bi bi-gift"></i> Send Gift
+                            </button>
+                        </div>
+                    </form>
+                </div>
+                <div class="card-footer">
+                    <a href="@Url.Action("Index", "Wallet")" class="btn btn-secondary">
+                        <i class="bi bi-arrow-left"></i> Back to Wallet
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <script>
+        window.viewData = {};
+        window.authInfo = {            
+            isAuthenticated: @Json.Serialize(User.Identity.IsAuthenticated),
+            isAdmin: @Json.Serialize(User.IsInRole("Admin")),
+            userId: @Json.Serialize(User.FindFirstValue(System.Security.Claims.ClaimTypes.NameIdentifier)) };
+    </script>
+    <script src="~/js/wallet-view-manager.js" asp-append-version="true"></script>
+}

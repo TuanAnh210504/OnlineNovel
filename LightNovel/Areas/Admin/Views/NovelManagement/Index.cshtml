@@ -1,0 +1,138 @@
+﻿@* Index.cshtml - Admin/NovelManagement *@
+@{
+    ViewData["Title"] = "Manage Novels";
+    // These ViewBag items are now mostly for JS initial state or can be fully handled by JS
+}
+<h2 class="text-white">@ViewData["Title"]</h2>
+
+<div class="card bg-dark mb-4">
+    <div class="card-body">
+        <form id="novelFilterForm" class="form-inline">
+            <div class="row g-2">
+                <div class="col-md-3">
+                    <input type="text" id="searchInput" class="form-control form-control-sm bg-secondary text-white" placeholder="Search...">
+                </div>
+                <div class="col-md-3">
+                    <select class="form-select form-select-sm bg-secondary text-white" name="searchType" id="searchTypeSelect">
+                        <option value="Title">Title</option>
+                        <option value="Author">Author</option>
+                        <option value="ReleaseDateExact">Release Date (Exact)</option>
+                        <option value="ReleaseDateAfter">Release Date (After)</option>
+                        <option value="ReleaseDateBefore">Release Date (Before)</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <select class="form-select form-select-sm bg-secondary text-white" name="sortOrder" id="sortOrderSelect">
+                        <option value="title_asc">Title (A-Z)</option>
+                        <option value="title_desc">Title (Z-A)</option>
+                        <option value="author_asc">Author (A-Z)</option>
+                        <option value="author_desc">Author (Z-A)</option>
+                        <option value="date_desc">Release Date (Newest)</option>
+                        <option value="date_asc">Release Date (Oldest)</option>
+                        <option value="views_desc">Views (Highest)</option>
+                        <option value="views_asc">Views (Lowest)</option>
+                        <option value="rating_desc">Rating (Highest)</option>
+                        <option value="rating_asc">Rating (Lowest)</option>
+                    </select>
+                </div>
+                <div class="col-md-3 d-flex">
+                    <button type="submit" class="btn btn-primary btn-sm me-2">Apply</button>
+                    <button type="button" id="clearFiltersBtn" class="btn btn-secondary btn-sm">Clear</button>
+                </div>
+            </div>
+            <div class="mt-2 text-white">
+                <p class="mb-1">Filter by Genres (Applied with "Apply" button):</p>
+                <div id="allGenresFilterContainer" class="genre-filter-container">
+                    @* Genres checkboxes will be populated by JS *@
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<p class="text-white">Total Novels: <span id="totalNovelsCount">0</span></p>
+<p><a asp-action="Create" class="btn btn-primary">Create New Novel</a></p>
+
+<div id="loadingIndicatorNovels" class="text-center" style="display:none;"><div class="spinner-border text-light"></div></div>
+<div id="errorDisplayNovels" class="alert alert-danger" style="display:none;"></div>
+
+<table class="table table-bordered table-striped bg-dark text-white">
+    <thead class="thead-dark">
+        <tr>
+            <th>Cover</th>
+            <th>Title</th>
+            <th>Author</th>
+            <th>Chapters</th>
+            <th style="width:250px;">Genres</th>
+            <th>Release Date</th>
+            <th>Views</th>
+            <th>Rating</th>
+            <th style="width:180px;">Actions</th>
+        </tr>
+    </thead>
+    <tbody id="novelTableBody"></tbody>
+</table>
+<nav id="paginationNav" aria-label="Novels pagination" class="mt-3"></nav>
+
+<style>
+    /* Copied from your original for consistency */
+    table.bg-dark th, table.bg-dark td {
+        background-color: #343a40 !important;
+        color: white !important;
+    }
+
+    .table-bordered {
+        border: 1px solid #6c757d;
+    }
+
+    table.bg-dark tbody tr:hover {
+        background-color: #495057 !important;
+    }
+
+    .badge.bg-secondary {
+        background-color: #4a4f55 !important;
+        margin: 2px;
+    }
+
+    .genre-container {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+    }
+
+    .genre-filter-container {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 1rem;
+    }
+
+    .genre-btn {
+        white-space: nowrap;
+    }
+
+    .btn-check:checked + .btn-outline-light {
+        background-color: #28a745 !important;
+        border-color: #28a745 !important;
+        color: white !important;
+    }
+</style>
+
+@section Scripts {
+    <script src="~/js/admin-novel-management.js" asp-append-version="true"></script>
+    <script>
+        $(document).ready(function() {
+            window.initNovelIndexPage();
+
+            // Event listener for the clear button
+            $('#clearFiltersBtn').on('click', function() {
+                $('#searchInput').val('');
+                $('select[name="searchType"]').val('Title'); // Reset to default
+                $('select[name="sortOrder"]').val('title_asc'); // Reset to default
+                $('#allGenresFilterContainer input[name="genres"]').prop('checked', false);
+                // Trigger form submission to reload with cleared filters
+                $('#novelFilterForm').trigger('submit');
+            });
+        });
+    </script>
+}

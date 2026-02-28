@@ -1,0 +1,119 @@
+﻿@{
+    ViewData["Title"] = "Delete Pricing Tier";
+    var tierId = ViewData["Id"] ?? 0;
+}
+
+<div class="container-fluid">
+    <h2 class="mt-4">Delete Pricing Tier</h2>
+
+    <div class="card mb-4">
+        <div class="card-header bg-danger text-white">
+            <i class="fas fa-exclamation-triangle mr-1"></i>
+            Delete Confirmation
+        </div>
+        <div class="card-body">
+            <div class="alert alert-warning">
+                <h4>Are you sure you want to delete this pricing tier?</h4>
+                <p>This action cannot be undone.</p>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <dl class="row">
+                        <dt class="col-sm-4">Tier Name</dt>
+                        <dd class="col-sm-8 text-white" id="tier-name">Loading...</dd>
+
+                        <dt class="col-sm-4">Minimum Amount</dt>
+                        <dd class="col-sm-8 text-white" id="tier-minimumAmount">Loading...</dd>
+
+                        <dt class="col-sm-4">Price Per Coin</dt>
+                        <dd class="col-sm-8 text-white" id="tier-pricePerCoin">Loading...</dd>
+                    </dl>
+                </div>
+                <div class="col-md-6">
+                    <dl class="row">
+                        <dt class="col-sm-4">Status</dt>
+                        <dd class="col-sm-8 text-white" id="tier-status">Loading...</dd>
+
+                        <dt class="col-sm-4">Created At</dt>
+                        <dd class="col-sm-8 text-white" id="tier-createdAt">Loading...</dd>
+
+                        <dt class="col-sm-4">Last Updated</dt>
+                        <dd class="col-sm-8 text-white" id="tier-lastUpdated">Loading...</dd>
+                    </dl>
+                </div>
+            </div>
+
+            <div>
+                <button id="btnDelete" class="btn btn-danger">
+                    <i class="fas fa-trash"></i> Confirm Delete
+                </button>
+                <a asp-action="Index" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Back to List
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const tierId = @tierId;
+            if (!tierId) {
+                alert("Không có ID để hiển thị chi tiết.");
+                return;
+            }
+
+            // Load dữ liệu chi tiết để hiện confirm delete
+            fetch(`/api/admin/CoinPricingApi/${tierId}`)
+                .then(response => {
+                    if (!response.ok) throw new Error("Không tìm thấy dữ liệu.");
+                    return response.json();
+                })
+                .then(data => {
+                    document.getElementById("tier-name").textContent = data.name;
+                    document.getElementById("tier-minimumAmount").textContent = data.minimumAmount;
+                    document.getElementById("tier-pricePerCoin").textContent = data.pricePerCoin + " VND";
+
+                    const statusElem = document.getElementById("tier-status");
+                    if (data.isActive) {
+                        statusElem.innerHTML = '<span class="badge badge-success">Active</span>';
+                    } else {
+                        statusElem.innerHTML = '<span class="badge badge-danger">Inactive</span>';
+                    }
+
+                    const createdAt = new Date(data.createdAt);
+                    const lastUpdated = new Date(data.lastUpdated);
+                    document.getElementById("tier-createdAt").textContent = createdAt.toLocaleString("vi-VN", {
+                        day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit"
+                    });
+                    document.getElementById("tier-lastUpdated").textContent = lastUpdated.toLocaleString("vi-VN", {
+                        day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit"
+                    });
+                })
+                .catch(error => alert("Lỗi khi tải dữ liệu: " + error.message));
+
+            // Xử lý nút delete gọi API delete
+            document.getElementById("btnDelete").addEventListener("click", () => {
+                if (!confirm("Bạn có chắc chắn muốn xóa bản ghi này không?")) return;
+
+                fetch(`/api/admin/CoinPricingApi/${tierId}`, {
+                    method: "DELETE",
+                    headers: {
+                        "Content-Type": "application/json"
+                    }
+                })
+                .then(response => {
+                    if (response.ok) {
+                        alert("Xóa thành công.");
+                        window.location.href = "/Admin/CoinPricing/Index"; // Redirect về danh sách
+                    } else {
+                        throw new Error("Xóa thất bại.");
+                    }
+                })
+                .catch(error => alert("Lỗi khi xóa: " + error.message));
+            });
+        });
+    </script>
+}

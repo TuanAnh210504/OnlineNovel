@@ -1,0 +1,103 @@
+﻿@* Create.cshtml - Admin/Chapter *@
+@{
+    ViewData["Title"] = "Create Chapter";
+    int novelId = ViewBag.NovelId ?? 0;
+    int returnPage = ViewBag.ReturnPage ?? 1;
+}
+
+<h2 class="text-white">Create New Chapter for <span id="novelTitleDisplayCreate" class="text-info">Novel</span></h2>
+<p class="text-white">Next suggested chapter number: <strong id="nextChapterNumberDisplayCreate" class="text-warning">Loading...</strong></p>
+<hr class="text-white" />
+
+<div id="statusMessageContainerCreate" class="mt-2">@* For general/API messages *@</div>
+
+<div class="container-fluid p-0">
+    <div class="row">
+        <div class="col-12">
+            <form id="createChapterForm">
+                <input type="hidden" id="novelIdHiddenCreate" name="NovelId" value="@novelId" />
+                <input type="hidden" id="returnPageHiddenCreate" value="@returnPage" />
+
+                <div class="form-group mb-3">
+                    <label for="chapterNumberCreate" class="control-label text-white">Chapter Number<span class="text-danger">*</span></label>
+                    <input type="number" id="chapterNumberCreate" name="ChapterNumber" class="form-control bg-secondary text-white" required />
+                    <span class="text-danger field-validation-error" id="chapterNumberCreateError"></span>
+                </div>
+
+                <div class="form-group mb-3">
+                    <label for="titleCreate" class="control-label text-white">Title<span class="text-danger">*</span></label>
+                    <input type="text" id="titleCreate" name="Title" class="form-control bg-secondary text-white" required />
+                    <span class="text-danger field-validation-error" id="titleCreateError"></span>
+                </div>
+
+                <div class="form-group mb-3">
+                    <label for="contentCreate" class="control-label text-white">Content (Max 50000 characters)<span class="text-danger">*</span></label>
+                    <textarea id="contentCreate" name="Content" class="form-control bg-secondary text-white w-100" rows="10" style="min-height: 300px"></textarea>
+                    <span class="text-danger field-validation-error" id="contentCreateError"></span>
+                </div>
+
+                <div class="form-group mb-3">
+                    <label for="releaseDateCreate" class="control-label text-white">Release Date<span class="text-danger">*</span></label>
+                    <input type="date" id="releaseDateCreate" name="ReleaseDate" class="form-control bg-secondary text-white" />
+                    <span class="text-danger field-validation-error" id="releaseDateCreateError"></span>
+                </div>
+
+                <div class="form-group mt-3">
+                    <button type="submit" id="submitCreateChapterBtn" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> Create Chapter
+                    </button>
+                    <a id="cancelCreateChapterBtn" href="#" class="btn btn-secondary">
+                        @* JS will set href *@
+                        <i class="fas fa-times"></i> Cancel
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Your existing styles */
+    .form-control {
+        max-width: 100% !important;
+    }
+
+    .form-group {
+        width: 100% !important;
+    }
+
+    .container-fluid {
+        padding-left: 0;
+        padding-right: 0;
+    }
+
+    .field-validation-error {
+        display: block;
+        width: 100%;
+        margin-top: .25rem;
+        font-size: .875em;
+        color: #dc3545;
+    }
+
+    .input-validation-error {
+        border-color: #dc3545 !important;
+    }
+</style>
+
+@section Scripts {
+    @* No need for _ValidationScriptsPartial if all validation is custom JS *@
+    <script src="~/js/chapter-api-client.js" asp-append-version="true"></script>
+    <script src="~/js/admin-chapter-management.js" asp-append-version="true"></script>
+    <script>
+        $(document).ready(function() {
+            const novelId = parseInt('@ViewBag.NovelId');
+            const returnPage = parseInt('@ViewBag.ReturnPage');
+            if (novelId > 0) {
+                window.initChapterCreatePage(novelId, returnPage);
+            } else {
+                $('#statusMessageContainerCreate').html('<div class="alert alert-danger">Novel ID is missing. Cannot initialize page.</div>').show();
+                $('#submitCreateChapterBtn').prop('disabled', true);
+            }
+        });
+    </script>
+}

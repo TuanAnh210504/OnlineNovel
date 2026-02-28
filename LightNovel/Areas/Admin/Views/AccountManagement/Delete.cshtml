@@ -1,0 +1,52 @@
+﻿@{
+    ViewData["Title"] = "Delete User"; string userId = ViewBag.UserId as string;
+}
+
+<div class="container-fluid">
+    <h1 class="mt-4">Delete User</h1>
+    <div class="card mb-4">
+        <div class="card-header"><i class="fas fa-user-times"></i> Confirm Deletion</div>
+        <div class="card-body">
+            <div id="deleteErrorDisplay" class="alert alert-danger" style="display:none;"></div>
+            <div class="alert alert-danger"><h4>Warning!</h4><p>This action is permanent.</p></div>
+            <div class="row">
+                <div class="col-md-6">
+                    <h5 class="text-white">Details</h5><dl class="row">
+                        <dt class="col-sm-4">Username</dt>
+                        <dd class="col-sm-8 text-white" id="UserName"></dd>
+                        <dt class="col-sm-4">Display Name</dt>
+                        <dd class="col-sm-8 text-white" id="UserDisplayName"></dd>
+                        <dt class="col-sm-4">Email</dt>
+                        <dd class="col-sm-8 text-white" id="UserEmail"></dd>
+                        <dt class="col-sm-4">Roles</dt>
+                        <dd class="col-sm-8 text-white" id="UserRoles"></dd>
+                        <dt class="col-sm-4">Registered</dt>
+                        <dd class="col-sm-8 text-white" id="UserRegistered"></dd>
+                        <dt class="col-sm-4">Last Active</dt>
+                        <dd class="col-sm-8 text-white" id="UserLastActive"></dd>
+                    </dl>
+                </div>
+                <div class="col-md-6">
+                    <h5 class="text-white">Activity</h5><dl class="row">
+                        <dt class="col-sm-6">Bookmarks</dt>
+                        <dd class="col-sm-6 text-white" id="BookmarkCount"></dd>
+                        <dt class="col-sm-6">History</dt>
+                        <dd class="col-sm-6 text-white" id="HistoryCount"></dd>
+                        <dt class="col-sm-6">Comments</dt>
+                        <dd class="col-sm-6 text-white" id="TotalComments"></dd>
+                        <dt class="col-sm-6">Coins</dt>
+                        <dd class="col-sm-6 text-white" id="CurrentCoins"></dd>
+                    </dl>
+                </div>
+            </div>
+            <form id="deleteUserForm" class="mt-4">
+                <input type="hidden" id="UserIdHidden" name="id" /> @* value set by JS *@
+                <div class="form-group"><a asp-action="Index" class="btn btn-secondary">Cancel</a> <button type="submit" id="deleteButton" class="btn btn-danger">Delete User</button></div>
+            </form>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <script src="~/js/admin-account-management.js" asp-append-version="true"></script>
+    <script>$(document).ready(function() { window.initUserDeletePage('@userId'); });</script>
+}

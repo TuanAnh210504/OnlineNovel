@@ -1,0 +1,126 @@
+﻿@using System.Security.Claims
+@{
+    ViewData["Title"] = "Purchase NovelCoins";
+}
+@Html.AntiForgeryToken() @* For JS to pick up for API calls *@
+
+<div class="container my-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="@Url.Action("Index", "Home")">Home</a></li>
+            <li class="breadcrumb-item"><a href="@Url.Action("Index", "Wallet")">Wallet</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Purchase Coins</li>
+        </ol>
+    </nav>
+
+    <div id="purchaseCoinsGlobalMessages">
+        @* JS can inject global error/success messages here if needed,
+           especially if API call fails before form is even displayed.
+        *@
+    </div>
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <div class="card shadow bg-dark text-light">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Purchase NovelCoins</h5>
+                </div>
+                <div class="card-body">
+                    <div id="loadingPurchaseOptions" class="text-center p-4">
+                        <div class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading...</span></div>
+                        <p class="text-muted mt-2">Loading options...</p>
+                    </div>
+
+                    <div id="purchaseOptionsContent" style="display:none;">
+                        <div class="row mb-4">
+                            <div class="col-md-12">
+                                <h6 class="text-muted mb-3">Choose a package or enter a custom amount:</h6>
+                                <div class="d-flex flex-wrap justify-content-center gap-3 mb-4" id="coinPackagesContainer">
+                                    <!-- Coin packages will be rendered by JS -->
+                                    <p class="text-muted">Loading packages...</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        @* This form will be handled by JavaScript (wallet-view-manager.js) *@
+                        <form id="purchaseCoinsFormApi">
+                            @* No AntiForgeryToken needed here if JS sends it in header *@
+                            <div class="mb-4">
+                                <label for="amount" class="form-label">Amount of Coins</label>
+                                <div class="input-group">
+                                    <input type="number" class="form-control bg-dark text-light" id="amount" name="amount" min="1" value="10" required>
+                                    <span class="input-group-text bg-dark text-light">Coins</span>
+                                </div>
+                                <div class="form-text text-muted">
+                                    Your current balance: <strong id="currentUserCoinBalance">--</strong> coins.
+                                </div>
+                                <div class="form-text text-muted" id="priceEstimate">
+                                    Estimated cost: <span id="totalPrice">Calculating...</span> VND
+                                </div>
+                            </div>
+
+                            <div class="mb-4">
+                                <div class="card bg-dark border-info">
+                                    <div class="card-header bg-info text-dark"><h6 class="mb-0">Pricing Information</h6></div>
+                                    <div class="card-body">
+                                        <ul class="list-unstyled mb-0" id="pricingTiersInfo">
+                                            <li class="text-muted">Loading pricing tiers...</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="card bg-dark border-warning mb-4">
+                                <div class="card-header bg-warning text-dark"><h6 class="mb-0">Payment Method</h6></div>
+                                <div class="card-body">
+                                    <div class="mb-3">
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" name="paymentMethod" id="creditCard" value="0" checked> <!-- Value corresponds to PaymentMethod enum (CreditCard=0) -->
+                                            <label class="form-check-label text-light" for="creditCard">Credit/Debit Card</label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" name="paymentMethod" id="bankTransfer" value="1"> <!-- BankTransfer=1 -->
+                                            <label class="form-check-label text-light" for="bankTransfer">Bank Transfer</label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" name="paymentMethod" id="mobilePayment" value="2"> <!-- MobilePayment=2 (MoMo) -->
+                                            <label class="form-check-label text-light" for="mobilePayment">Momo Payment</label>
+                                        </div>
+                                        @* Add EWallet option if needed, e.g., value="3" *@
+                                    </div>
+                                    <div class="alert alert-secondary"><small>Note: Payment processing is for demonstration.</small></div>
+                                </div>
+                            </div>
+                            <div class="d-grid gap-2">
+                                <button type="submit" class="btn btn-success btn-lg" id="initiatePurchaseButton">
+                                    <i class="bi bi-credit-card me-2"></i>Proceed to Payment
+                                </button>
+                                <a href="@Url.Action("Index", "Wallet")" class="btn btn-outline-secondary">
+                                    <i class="bi bi-arrow-left me-2"></i>Return to Wallet
+                                </a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        window.viewData = {};
+        window.authInfo = {             
+            isAuthenticated: @Json.Serialize(User.Identity.IsAuthenticated),
+            isAdmin: @Json.Serialize(User.IsInRole("Admin")),
+            userId: @Json.Serialize(User.FindFirstValue(System.Security.Claims.ClaimTypes.NameIdentifier)) };
+    </script>
+    <script src="~/js/wallet-view-manager.js" asp-append-version="true"></script>
+}

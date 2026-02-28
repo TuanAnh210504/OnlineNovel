@@ -1,0 +1,44 @@
+﻿@{
+    ViewData["Title"] = "User Management";
+}
+
+<div class="container-fluid">
+    <h1 class="mt-4">User Management</h1>
+    <ol class="breadcrumb mb-4">
+        <li class="breadcrumb-item"><a asp-area="Admin" asp-controller="Admin" asp-action="Index">Dashboard</a></li>
+        <li class="breadcrumb-item active">User Management</li>
+    </ol>
+    <div class="card mb-4">
+        <div class="card-header">
+            <div class="d-flex justify-content-between align-items-center">
+                <div><i class="fas fa-users mr-1"></i> All Users (<span id="totalUsersCount">0</span>)</div>
+                <div>
+                    <a asp-action="Create" class="btn btn-primary btn-sm">New User</a>
+                    <a asp-action="UserStats" class="btn btn-info btn-sm">Statistics</a>
+                    <a asp-action="BulkCoins" class="btn btn-success btn-sm">Bulk Coins</a>
+                </div>
+            </div>
+        </div>
+        <div class="card-body">
+            <form id="searchForm" class="mb-3">
+                <div class="input-group">
+                    <input type="text" class="form-control" id="searchString" placeholder="Search..." />
+                    <button type="submit" class="btn btn-primary"><i class="fas fa-search"></i></button>
+                </div>
+            </form>
+            <div id="loadingIndicatorIndex" class="text-center" style="display:none;"><div class="spinner-border"></div></div>
+            <div id="errorDisplayIndex" class="alert alert-danger" style="display:none;"></div>
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover table-dark text-white">
+                    <thead><tr><th>Display Name</th><th>Email</th><th>Roles</th><th>Coins</th><th>Activity</th><th>Registered</th><th>Actions</th></tr></thead>
+                    <tbody id="usersTableBody"></tbody>
+                </table>
+            </div>
+            <nav id="paginationNavIndex"></nav>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <script src="~/js/admin-account-management.js" asp-append-version="true"></script>
+    <script>$(document).ready(function() { window.initUserIndexPage(); });</script>
+}

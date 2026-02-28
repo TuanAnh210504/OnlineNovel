@@ -1,0 +1,72 @@
+/* Genre Management Styles */
+
+/* Dark Background for Table */
+table.bg-dark th,
+table.bg-dark td {
+    background-color: #343a40 !important;
+    color: white !important;
+}
+
+/* Style for Search Box */
+#searchInput, #genreName {
+    background-color: #343a40 !important;
+    color: white !important;
+    border: 1px solid #6c757d;
+}
+
+#searchInput::placeholder, #genreName::placeholder {
+    color: #adb5bd;
+}
+
+/* Table Borders */
+.table-bordered {
+    border: 1px solid #6c757d;
+}
+
+/* Hover effect for better visibility */
+table.bg-dark tbody tr:hover {
+    background-color: #495057 !important;
+}
+
+/* Pagination styling */
+.pagination .page-link {
+    background-color: #343a40;
+    border-color: #495057;
+    color: #fff;
+}
+
+.pagination .page-item.active .page-link {
+    background-color: #0d6efd;
+    border-color: #0d6efd;
+}
+
+.pagination .page-item.disabled .page-link {
+    background-color: #343a40;
+    border-color: #495057;
+    color: #6c757d;
+}
+
+/* Go to Page Form */
+.go-to-page-form input {
+    background-color: #343a40;
+    border-color: #495057;
+    color: #fff;
+}
+
+.go-to-page-form input:focus {
+    background-color: #2b3035;
+    border-color: #0d6efd;
+    color: #fff;
+    box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+}
+
+/* Modals */
+.modal-content.bg-dark {
+    background-color: #343a40 !important;
+    color: white !important;
+}
+
+.modal-header.border-secondary, 
+.modal-footer.border-secondary {
+    border-color: #6c757d !important;
+} 

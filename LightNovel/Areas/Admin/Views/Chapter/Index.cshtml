@@ -1,0 +1,160 @@
+﻿@* Index.cshtml - Admin/Chapter *@
+@{
+    ViewData["Title"] = "Chapters Management";
+    int novelId = ViewBag.NovelId ?? 0; // Passed from Controller
+    string returnUrl = ViewBag.ReturnUrl as string ?? Url.Action("Index", "NovelManagement"); // Fallback
+}
+
+<h2 id="novelTitleHeader" class="text-white">Novel Chapters</h2>
+<hr class="text-white" />
+
+<div id="statusMessageContainer" class="mt-2 mb-3">@* For general status messages from JS *@</div>
+
+<!-- Search and Sort Controls -->
+<div class="card bg-dark mb-4">
+    <div class="card-body">
+        <form id="searchFormChapter" class="form-search">
+            @* Changed ID to be specific *@
+            <div class="row g-2 align-items-end">
+                <div class="col-md-4">
+                    <label for="searchStringChapter" class="form-label text-white small">Search Term</label>
+                    <input type="text" id="searchStringChapter" class="form-control form-control-sm bg-secondary text-white" placeholder="Search by title...">
+                </div>
+                <div class="col-md-3">
+                    <label for="searchTypeChapter" class="form-label text-white small">Search By</label>
+                    <select class="form-select form-select-sm bg-secondary text-white" id="searchTypeChapter">
+                        <option value="Title" selected>Title</option>
+                        <option value="ReleaseDateExact">Release Date (Exact)</option>
+                        @* Add other search types if supported by API and JS *@
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label for="sortOrderChapter" class="form-label text-white small">Sort By</label>
+                    <select class="form-select form-select-sm bg-secondary text-white" id="sortOrderChapter">
+                        <option value="number_asc" selected>Chapter # (Asc)</option>
+                        <option value="number_desc">Chapter # (Desc)</option>
+                        <option value="title_asc">Title (A-Z)</option>
+                        <option value="title_desc">Title (Z-A)</option>
+                        <option value="date_desc">Release Date (Newest)</option>
+                        <option value="date_asc">Release Date (Oldest)</option>
+                    </select>
+                </div>
+                <div class="col-md-2 d-flex align-items-end">
+                    <button type="button" id="applySearchChapter" class="btn btn-primary btn-sm me-2">Apply</button>
+                    <button type="button" id="clearSearchChapter" class="btn btn-secondary btn-sm">Clear</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="d-flex justify-content-between align-items-center mb-2">
+    <p class="text-white mb-0">Total Chapters: <span id="totalChaptersCount">0</span></p>
+    <a href="javascript:void(0)" id="createChapterLink" class="btn btn-primary">
+        <i class="fas fa-plus"></i> Create New Chapter
+    </a>
+</div>
+<div>
+    <a href="@returnUrl" id="backToNovelsLink" class="btn btn-outline-light btn-sm mb-3">
+        <i class="fas fa-arrow-left"></i> Back to Novels List
+    </a>
+</div>
+
+<div id="loadingIndicatorChapters" class="text-center my-3" style="display:none;">
+    <div class="spinner-border text-light" role="status"><span class="visually-hidden">Loading...</span></div>
+</div>
+
+<nav id="paginationNavChaptersTop" aria-label="Chapters pagination top" class="mt-3"></nav>
+
+<!-- Chapters Table -->
+<div class="table-responsive">
+    <table class="table table-bordered table-hover table-striped bg-dark text-white">
+        @* Added table-hover *@
+        <thead class="thead-dark">
+            <tr>
+                <th><a href="javascript:void(0);" class="text-white sort-link" data-sort-column="number">Chapter # <span id="numberSortIcon" class="sort-icon"></span></a></th>
+                <th><a href="javascript:void(0);" class="text-white sort-link" data-sort-column="title">Title <span id="titleSortIcon" class="sort-icon"></span></a></th>
+                <th><a href="javascript:void(0);" class="text-white sort-link" data-sort-column="date">Release Date <span id="dateSortIcon" class="sort-icon"></span></a></th>
+                <th style="width:150px;">Actions</th>
+            </tr>
+        </thead>
+        <tbody id="chaptersTableBody">
+            @* Table rows will be populated by JavaScript *@
+        </tbody>
+    </table>
+</div>
+
+<nav id="paginationNavChaptersBottom" aria-label="Chapters pagination bottom" class="mt-3"></nav>
+
+
+<style>    /* Your existing styles */
+    table.bg-dark th, table.bg-dark td {
+        background-color: #343a40 !important;
+        color: white !important;
+    }
+
+    .table-bordered {
+        border: 1px solid #6c757d;
+    }
+
+    table.bg-dark tbody tr:hover {
+        background-color: #495057 !important;
+    }
+
+    .pagination li.page-item a.page-link, .pagination li.page-item span.page-link {
+        background-color: #343a40;
+        color: white;
+        border: 1px solid #6c757d;
+        cursor: pointer;
+    }
+
+        .pagination li.page-item a.page-link:hover {
+            background-color: #495057;
+        }
+
+    .pagination li.page-item.disabled a.page-link, .pagination li.page-item.disabled span.page-link {
+        background-color: #2c3e50;
+        color: #6c757d;
+        cursor: not-allowed;
+    }
+
+    .pagination li.page-item.active a.page-link, .pagination li.page-item.active span.page-link {
+        background-color: #007bff;
+        border-color: #007bff;
+    }
+
+    thead th a.sort-link {
+        text-decoration: none;
+    }
+
+        thead th a.sort-link:hover {
+            color: #adb5bd;
+        }
+
+    .sort-icon {
+        margin-left: 5px;
+    }
+</style>
+
+@section Scripts {
+    <script src="~/js/chapter-api-client.js" asp-append-version="true"></script>
+    <script src="~/js/admin-chapter-management.js" asp-append-version="true"></script>
+    <script>
+        $(document).ready(function() {
+            const novelId = parseInt('@ViewBag.NovelId');
+            // Get initial params from URL for deep linking/refresh, or use defaults
+            const urlParams = new URLSearchParams(window.location.search);
+            const initialPage = parseInt(urlParams.get('page')) || 1;
+            const initialSort = urlParams.get('sortOrder') || 'number_asc';
+            const initialFilter = urlParams.get('searchString') || '';
+            const initialSearchType = urlParams.get('searchType') || 'Title';
+
+            if (novelId > 0) {
+                window.initChapterIndexPage(novelId, initialPage, initialSort, initialFilter, initialSearchType);
+            } else {
+                $('#statusMessageContainer').html('<div class="alert alert-danger">Novel ID is missing or invalid. Cannot load chapters.</div>').show();
+                console.error("Novel ID is missing for Chapter Index page.");
+            }
+        });
+    </script>
+}

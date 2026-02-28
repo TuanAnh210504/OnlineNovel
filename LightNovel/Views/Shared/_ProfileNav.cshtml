@@ -1,0 +1,44 @@
+﻿@model LightNovel.Models.ApplicationUser
+
+<div class="container mt-4">
+    <h1 class="text-light mb-4">User Profile</h1>
+
+    <ul class="nav nav-tabs bg-dark border-dark" id="profileTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <a class="nav-link @(ViewContext.RouteData.Values["Action"]?.ToString() == "Index" ? "active" : "") text-light bg-dark"
+               id="info-tab" href="@Url.Action("Index", "User")" role="tab" aria-selected="true">
+                <i class="fas fa-user me-2"></i>Profile Info
+            </a>
+        </li>
+        <li class="nav-item" role="presentation">
+            <a class="nav-link @(ViewContext.RouteData.Values["Action"]?.ToString() == "Library" ? "active" : "") text-light bg-dark"
+               id="library-tab" href="@Url.Action("Library", "User")" role="tab" aria-selected="false">
+                <i class="fas fa-bookmark me-2"></i>My Library
+            </a>
+        </li>
+        <li class="nav-item" role="presentation">
+            <a class="nav-link @(ViewContext.RouteData.Values["Action"]?.ToString() == "History" ? "active" : "") text-light bg-dark"
+               id="history-tab" href="@Url.Action("History", "User")" role="tab" aria-selected="false">
+                <i class="fas fa-history me-2"></i>Reading History
+            </a>
+        </li>
+        <li class="nav-item" role="presentation">
+            <a class="nav-link @(ViewContext.RouteData.Values["Action"]?.ToString() == "Comments" ? "active" : "") text-light bg-dark"
+               id="comments-tab" href="@Url.Action("Comments", "User")" role="tab" aria-selected="false">
+                <i class="fas fa-comments me-2"></i>My Comments
+            </a>
+        </li>
+        <li class="nav-item" role="presentation">
+            <a class="nav-link @(ViewContext.RouteData.Values["Action"]?.ToString() == "Reviews" ? "active" : "") text-light bg-dark"
+               id="reviews-tab" href="@Url.Action("Reviews", "User")" role="tab" aria-selected="false">
+                <i class="fas fa-star me-2"></i>Reviews
+            </a>
+        </li>
+        <li class="nav-item" role="presentation">
+            <a class="nav-link @(ViewContext.RouteData.Values["Action"]?.ToString() == "UpdateProfile" ? "active" : "") text-light bg-dark"
+               id="update-tab" href="@Url.Action("UpdateProfile", "User")" role="tab" aria-selected="false">
+                <i class="fas fa-edit me-2"></i>Edit Profile
+            </a>
+        </li>
+    </ul>
+</div>

@@ -1,0 +1,163 @@
+﻿@{
+    ViewData["Title"] = "Coin Pricing Tiers";
+}
+
+<div class="container-fluid">
+    <h2 class="mt-4">Coin Pricing Tiers</h2>
+
+    <div class="d-flex justify-content-between mb-3">
+        <a asp-action="Create" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Create New
+        </a>
+
+        <form id="searchForm" class="form-inline">
+            <div class="input-group">
+                <input type="text" id="searchInput" class="form-control" placeholder="Search by name or description..." />
+                <div class="input-group-append">
+                    <button type="submit" class="btn btn-outline-secondary">
+                        <i class="fas fa-search"></i>
+                    </button>
+                    <button type="button" id="resetBtn" class="btn btn-outline-secondary">
+                        <i class="fas fa-undo"></i>
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-header">
+            <i class="fas fa-table mr-1"></i>
+            Coin Pricing Tiers
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table id="coinPricingTable" class="table table-bordered table-dark text-white" width="100%" cellspacing="0">
+                    <thead>
+                        <tr>
+                            <th><a href="#" class="sortable" data-sort="name">Tier Name</a></th>
+                            <th><a href="#" class="sortable" data-sort="amount">Minimum Amount</a></th>
+                            <th><a href="#" class="sortable" data-sort="price">Price Per Coin (VND)</a></th>
+                            <th>Description</th>
+                            <th>Status</th>
+                            <th>Last Updated</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                        <!-- JS will render rows here -->
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="d-flex justify-content-center">
+                <ul class="pagination" id="pagination">
+                    <!-- JS will render pagination here -->
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        let currentPage = 1;
+        let currentSort = "";
+        let currentSearch = "";
+
+        document.addEventListener("DOMContentLoaded", () => {
+            loadData();
+
+            document.getElementById("searchForm").addEventListener("submit", (e) => {
+                e.preventDefault();
+                currentSearch = document.getElementById("searchInput").value;
+                currentPage = 1;
+                loadData();
+            });
+
+            document.getElementById("resetBtn").addEventListener("click", () => {
+                currentSearch = "";
+                document.getElementById("searchInput").value = "";
+                currentPage = 1;
+                loadData();
+            });
+
+            document.querySelectorAll(".sortable").forEach(el => {
+                el.addEventListener("click", (e) => {
+                    e.preventDefault();
+                    const sortField = e.target.getAttribute("data-sort");
+                    currentSort = toggleSort(currentSort, sortField);
+                    loadData();
+                });
+            });
+        });
+
+        function toggleSort(current, field) {
+            if (current === field) return field + "_desc";
+            if (current === field + "_desc") return "";
+            return field;
+        }
+
+        function loadData() {
+            const url = `/api/admin/CoinPricingApi?page=${currentPage}&sortOrder=${currentSort}&searchString=${encodeURIComponent(currentSearch)}`;
+            fetch(url)
+                .then(res => res.json())
+                .then(data => {
+                    renderTable(data.items);
+                    renderPagination(data.totalCount, data.pageNumber, data.pageSize);
+                })
+                .catch(err => console.error("API error:", err));
+        }
+
+        function renderTable(items) {
+            const tbody = document.getElementById("tableBody");
+            tbody.innerHTML = "";
+            items.forEach(item => {
+                const row = document.createElement("tr");
+                row.innerHTML = `
+                    <td>${item.name}</td>
+                    <td>${item.minimumAmount}</td>
+                    <td>${item.pricePerCoin}</td>
+                    <td>${item.description}</td>
+                    <td>
+                        <span class="badge ${item.isActive ? 'badge-success' : 'badge-danger'}">
+                            ${item.isActive ? 'Active' : 'Inactive'}
+                        </span>
+                    </td>
+                    <td>${formatDate(item.lastUpdated)}</td>
+                    <td>
+                        <div class="btn-group">
+                            <a href="/Admin/CoinPricing/Edit/${item.id}" class="btn btn-sm btn-warning"><i class="fas fa-edit"></i></a>
+                            <a href="/Admin/CoinPricing/Details/${item.id}" class="btn btn-sm btn-info"><i class="fas fa-info-circle"></i></a>
+                            <a href="/Admin/CoinPricing/Delete/${item.id}" class="btn btn-sm btn-danger"><i class="fas fa-trash"></i></a>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function renderPagination(totalItems, pageNumber, pageSize) {
+            const totalPages = Math.ceil(totalItems / pageSize);
+            const pagination = document.getElementById("pagination");
+            pagination.innerHTML = "";
+
+            for (let i = 1; i <= totalPages; i++) {
+                const li = document.createElement("li");
+                li.className = `page-item ${i === pageNumber ? "active" : ""}`;
+                li.innerHTML = `<a class="page-link" href="#">${i}</a>`;
+                li.querySelector("a").addEventListener("click", (e) => {
+                    e.preventDefault();
+                    currentPage = i;
+                    loadData();
+                });
+                pagination.appendChild(li);
+            }
+        }
+
+        function formatDate(dateString) {
+            const d = new Date(dateString);
+            return d.toLocaleString("vi-VN");
+        }
+    </script>
+}

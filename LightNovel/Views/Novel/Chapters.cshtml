@@ -1,0 +1,71 @@
+﻿@using System.Security.Claims
+@{
+    ViewData["Title"] = "Chapters";
+}
+@* No specific forms here usually, but if JS makes POSTs, global token is good *@
+
+<div class="container my-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="/">Home</a></li>
+            <li class="breadcrumb-item"><a href="#" id="novelLink">Novel</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Chapters</li>
+        </ol>
+    </nav>
+
+    <div class="card shadow">
+        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+            <h3 class="mb-0" id="novelTitleHeader">Loading...</h3>
+            <span id="accessBadge" class="badge bg-secondary">
+                <i class="bi bi-info-circle"></i> Loading Access Info...
+            </span>
+        </div>
+        <div class="card-body">
+            <div class="row mb-4">
+                <div class="col-md-6 offset-md-3">
+                    <div class="d-flex">
+                        <input type="text" id="chapterSearch" class="form-control me-2"
+                               placeholder="Search chapters by title or number..." value="@ViewData["InitialSearchTerm"]">
+                        <button class="btn btn-outline-primary" id="chapterSearchButton">
+                            <i class="bi bi-search"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="purchaseSection" class="p-3 border border-warning rounded mb-4" style="display: none;">
+                <!-- Purchase options will be filled by JS -->
+                <p class="text-center text-muted">Loading purchase options...</p>
+            </div>
+
+            <div class="list-group" id="chaptersContainer">
+                <div class="text-center p-4">
+                    <div class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading...</span></div>
+                    <p class="text-muted mb-0 mt-2">Loading chapters...</p>
+                </div>
+            </div>
+
+            <nav aria-label="Page navigation" class="mt-4">
+                <div class="d-flex justify-content-center align-items-center">
+                    <ul class="pagination mb-0 me-3" id="chaptersPagination"></ul>
+                    <div class="small text-muted" id="chaptersPageInfo"></div>
+                </div>
+            </nav>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        window.viewData = {
+            novelId: @Json.Serialize((int)ViewData["NovelId"]),
+            initialSearchTerm: @Json.Serialize(ViewData["InitialSearchTerm"]?.ToString() ?? "")
+        };
+        window.authInfo = {
+            isAuthenticated: @Json.Serialize(User.Identity.IsAuthenticated),
+            isAdmin: @Json.Serialize(User.IsInRole("Admin")),
+            userId: @Json.Serialize(User.FindFirstValue(System.Security.Claims.ClaimTypes.NameIdentifier))
+        };
+    </script>
+    <script src="~/js/novel-view-manager.js" asp-append-version="true"></script>
+}

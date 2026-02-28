@@ -1,0 +1,48 @@
+/* Card Animation */
+.card {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+}
+
+/* Profile card styling */
+.profile-image {
+    height: 300px;
+    object-fit: cover;
+}
+
+/* Alert styling */
+.alert {
+    margin-bottom: 20px;
+}
+
+/* Card styling */
+.profile-card {
+    margin-bottom: 20px;
+}
+
+.info-card {
+    margin-bottom: 20px;
+}
+
+.action-card {
+    height: 100%;
+}
+
+/* Text colors */
+.text-secondary {
+    opacity: 0.8;
+}
+
+/* Loading text state */
+.loading-text {
+    opacity: 0.6;
+}
+
+/* Container styling */
+.profile-container {
+    margin-top: 1.5rem;
+} 

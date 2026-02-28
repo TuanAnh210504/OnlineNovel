@@ -1,0 +1,156 @@
+﻿@using System.Security.Claims
+
+@{
+    ViewData["Title"] = "Novel Details"; // Generic title, JS will update
+}
+@* Add AntiForgeryToken if JS POSTs data from general page actions not tied to a specific form below *@
+@* For specific forms like comment or bookmark, it's better inside the form itself *@
+
+<div class="container my-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="@Url.Action("Index", "Home")">Home</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Loading Novel...</li>
+        </ol>
+    </nav>
+
+    <div class="row">
+        <!-- Novel Info Column -->
+        <div class="col-md-4 mb-4">
+            <div class="card shadow-sm bg-dark text-light">
+                <div class="card-body text-center">
+                    <img src="/images/placeholder-image.png" alt="Cover" class="img-fluid rounded mb-3 novel-cover-img" style="max-height: 300px; display:none;" />
+                    <div class="bg-secondary text-white p-5 mb-3 rounded placeholder-glow novel-cover-placeholder" style="min-height:300px; display:block;"><span class="placeholder col-12"></span></div>
+
+                    <h4 id="novelDetailTitle">Loading...</h4>
+                    <p class="text-muted" id="novelDetailAuthor">by Loading...</p>
+
+                    <div class="mb-2">
+                        <div class="mb-1" id="novelDetailRatingStars"> <!-- Rating stars by JS --> </div>
+                        <div class="text-muted" id="novelDetailRatingText">Loading rating...</div>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <a href="#" id="novelDetailChapterListLink" class="btn btn-outline-primary disabled">
+                            <i class="bi bi-list-ol"></i> Chapter List
+                        </a>
+                        <a href="#" id="novelDetailReviewsLink" class="btn btn-outline-secondary disabled">
+                            <i class="bi bi-star"></i> Reviews
+                        </a>
+
+                        @if (User.Identity.IsAuthenticated)
+                        {
+                            <form id="toggleBookmarkForm" method="post">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@((int)ViewData["NovelId"])" />
+                                <button type="submit" class="btn btn-outline-warning w-100 disabled">
+                                    <i class="bi bi-bookmark"></i> Loading Bookmark...
+                                </button>
+                            </form>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <div class="card shadow-sm mt-4 bg-dark text-light">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Latest Chapters</h5>
+                </div>
+                <div class="card-body p-0">
+                    <ul class="list-group list-group-flush bg-dark" id="novelDetailLatestChapters">
+                        <li class="list-group-item bg-dark text-muted">Loading chapters...</li>
+                    </ul>
+                </div>
+                <div class="card-footer text-center">
+                    <a href="#" id="novelDetailViewAllChaptersLink" class="btn btn-sm btn-outline-primary disabled">
+                        View All Chapters
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-8">
+            <div class="card shadow-sm mb-4 bg-dark text-light">
+                <div class="card-header bg-info text-black">
+                    <h5 class="mb-0">Description</h5>
+                </div>
+                <div class="card-body">
+                    <p class="card-text" id="novelDetailDescription">Loading description...</p>
+                    <div class="mt-2">
+                        <h6 class="text-muted mb-2">Genres</h6>
+                        <div id="novelDetailGenres"><span class="text-muted">Loading genres...</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mt-4 shadow" id="novelDetailAdminSection" style="display:none;">
+                <div class="card-header bg-danger text-white"><h4 class="mb-0">Administrator Access</h4></div>
+                <div class="card-body">
+                    <p class="text-white"><strong>Note:</strong> You are viewing this novel as an administrator.</p>
+                    <div class="d-flex gap-2">
+                        <a href="#" id="adminEditNovelLink" class="btn btn-outline-primary"><i class="bi bi-pencil"></i> Edit Novel</a>
+                        <a href="#" id="adminManageChaptersLink" class="btn btn-outline-secondary"><i class="bi bi-list-check"></i> Manage Chapters</a>
+                        @* <a href="#" id="adminViewStatsLink" class="btn btn-outline-info"><i class="bi bi-graph-up"></i> View Statistics</a> *@
+                    </div>
+                </div>
+            </div>
+            <br />
+
+            <div class="card shadow-sm bg-dark text-light">
+                <div class="card-header bg-light text-light d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0" id="novelDetailCommentCountHeader">Comments (Loading...)</h5>
+                </div>
+                <div class="card-body border-bottom border-secondary">
+                    @if (User.Identity.IsAuthenticated)
+                    {
+                        <form id="novelCommentForm" method="post">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="NovelId" value="@((int)ViewData["NovelId"])" />
+                            <div class="mb-3">
+                                <textarea name="Content" class="form-control bg-dark text-light" rows="3"
+                                          placeholder="Share your thoughts on this novel..."></textarea>
+                            </div>
+                            <div class="d-flex justify-content-end">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="bi bi-send"></i> Post Comment
+                                </button>
+                            </div>
+                        </form>
+                    }
+                    else
+                    {
+                        <div class="alert alert-info">
+                            <a asp-area="" asp-controller="Account" asp-action="Login"
+                               asp-route-returnUrl="@Url.Action("Index", "Novel", new { id = (int)ViewData["NovelId"] })">
+                                Log in
+                            </a> to leave a comment.
+                        </div>
+                    }
+                </div>
+                <div class="list-group list-group-flush" id="novelDetailCommentsList">
+                    <div class="list-group-item bg-dark text-light text-center py-4 border-secondary">Loading comments...</div>
+                </div>
+                <nav aria-label="Page navigation" class="p-3">
+                    <div class="d-flex justify-content-center align-items-center">
+                        <ul class="pagination mb-0 me-3" id="novelCommentsPagination"></ul>
+                        <div class="text-center mt-2 text-white-50 small" id="novelCommentsPageInfo"></div>
+                    </div>
+                </nav>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        window.viewData = {
+            novelId: @Json.Serialize((int)ViewData["NovelId"])
+        };
+        window.authInfo = {
+            isAuthenticated: @Json.Serialize(User.Identity.IsAuthenticated),
+            isAdmin: @Json.Serialize(User.IsInRole("Admin")),
+            userId: @Json.Serialize(User.FindFirstValue(System.Security.Claims.ClaimTypes.NameIdentifier))
+        };
+    </script>
+    <script src="~/js/novel-view-manager.js" asp-append-version="true"></script>
+}

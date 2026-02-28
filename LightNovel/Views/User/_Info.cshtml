@@ -1,0 +1,130 @@
+﻿@model LightNovel.Models.ApplicationUser
+
+<div class="profile-info-container mt-3">
+    <div class="profile-header text-center">
+        <h3>Profile Information</h3>
+    </div>
+
+    <div class="profile-info">
+        <table class="table table-dark table-striped">
+            @* <tr> *@
+            @*     <td><strong>Username:</strong></td> *@
+            @*     <td>@Model.UserName</td> *@
+            @* </tr> *@
+            <tr>
+                <td><strong>Display Name:</strong></td>
+                <td>@Model.DisplayName</td>
+            </tr>
+            <tr>
+                <td><strong>Email:</strong></td>
+                <td>@Model.Email</td>
+            </tr>
+            <tr>
+                <td><strong>About:</strong></td>
+                <td>@(string.IsNullOrEmpty(Model.About) ? "No information provided." : Model.About)</td>
+            </tr>
+            <tr>
+                <td><strong>Registered:</strong></td>
+                <td>@Model.Registered.ToString("g")</td>
+            </tr>
+            <tr>
+                <td><strong>Last Activity:</strong></td>
+                <td>@Model.LastActivity.ToString("g")</td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="profile-actions">
+        <form asp-controller="User" asp-action="LogOut" method="post" class="d-inline">
+            @Html.AntiForgeryToken()
+            <button type="submit" class="btn btn-primary">SIGN OUT</button>
+        </form>
+        <a asp-controller="User" asp-action="UpdateProfile" class="btn btn-primary">UPDATE PROFILE</a>
+
+        <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#deleteAccountModal">
+            DELETE ACCOUNT
+        </button>
+    </div>
+</div>
+
+<!-- Delete Account Modal -->
+<div class="modal fade" id="deleteAccountModal" tabindex="-1" aria-labelledby="deleteAccountModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content bg-dark text-light">
+            <div class="modal-header border-secondary">
+                <h5 class="modal-title" id="deleteAccountModalLabel">Delete Account Confirmation</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to delete your account? This action cannot be undone.</p>
+                <p class="text-danger">All your data, including reading history, favorites, and comments will be permanently deleted.</p>
+            </div>
+            <div class="modal-footer border-secondary">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <form asp-controller="User" asp-action="DeleteAccount" method="post">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-danger">Delete My Account</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .profile-info-container {
+        color: #fff;
+    }
+
+    .profile-header {
+        margin-bottom: 20px;
+    }
+
+    .profile-info {
+        margin-bottom: 20px;
+    }
+
+    .table {
+        background-color: #2d2d2d;
+    }
+
+    .profile-actions {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 20px;
+    }
+
+        .profile-actions .btn {
+            margin-right: 10px;
+        }
+
+</style>
+
+<div id="userInfo">
+    <h3>User Information</h3>
+    <p><strong>Username:</strong> <span id="userName"></span></p>
+    <p><strong>Email:</strong> <span id="userEmail"></span></p>
+    <p><strong>Display Name:</strong> <span id="displayName"></span></p>
+    <p><strong>About:</strong> <span id="about"></span></p>
+    <p><strong>Registered:</strong> <span id="registered"></span></p>
+    <p><strong>Last Activity:</strong> <span id="lastActivity"></span></p>
+    <img id="profileImage" src="" alt="Profile Image" style="max-width: 200px;" />
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            fetch('/api/UserAPI/profile')
+                .then(res => res.json())
+                .then(data => {
+                    document.getElementById('userName').innerText = data.userName;
+                    document.getElementById('userEmail').innerText = data.email;
+                    document.getElementById('displayName').innerText = data.displayName;
+                    document.getElementById('about').innerText = data.about;
+                    document.getElementById('registered').innerText = new Date(data.registered).toLocaleString();
+                    document.getElementById('lastActivity').innerText = new Date(data.lastActivity).toLocaleString();
+                    document.getElementById('profileImage').src = data.profileImage;
+                })
+                .catch(error => console.error('Error fetching profile:', error));
+        });
+    </script>
+}

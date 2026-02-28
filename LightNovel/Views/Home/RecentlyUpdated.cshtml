@@ -1,0 +1,35 @@
+﻿@{
+    ViewBag.Title = "Recently Updated Novels";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<!-- Banner Section -->
+<div class="banner-section text-white p-5 mb-4 rounded">
+    <h1 class="display-5 fw-bold">
+        <span class="text-white px-2" style="background-color: rgba(0, 0, 0, 0.6);">Recently Updated Novels</span>
+    </h1>
+    <p class="lead mt-3">
+        <span class="text-white px-2" style="background-color: rgba(0, 0, 0, 0.6);">
+            Find the latest chapter updates for your favorite light novels!
+        </span>
+    </p>
+</div>
+
+<!-- Updates List -->
+<div class="container mb-5">
+    <div class="mb-4">
+        <h2 class="category-title text-white">Latest Updates</h2>
+    </div>
+
+    <!-- Novel List Container -->
+    <div id="novel-list">
+        <!-- JavaScript will render novels here -->
+    </div>
+
+    <!-- Pagination -->
+    <nav id="pagination-nav" class="mt-4 text-center d-none">
+        <ul class="pagination justify-content-center" id="pagination"></ul>
+    </nav>
+
+    <script src="~/js/homeapi.js"></script>
+</div>

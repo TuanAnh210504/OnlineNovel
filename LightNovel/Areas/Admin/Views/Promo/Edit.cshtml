@@ -1,0 +1,91 @@
+﻿@{
+    ViewData["Title"] = "Edit Promo Code";
+    var promoCodeId = ViewBag.PromoCodeId; // Lấy từ PromoController.Edit(int? id)
+}
+
+<div class="container-fluid">
+    <h1 class="h3 mb-2 text-gray-800">Edit Promo Code</h1>
+    <p class="mb-4">Update the details of an existing promotional code.</p>
+
+    <div class="card shadow mb-4">
+        <div class="card-header py-3">
+            <h6 class="m-0 font-weight-bold text-primary">Promo Code Details</h6>
+        </div>
+        <div class="card-body">
+            <!-- Form để submit AJAX, id và các trường ẩn quan trọng -->
+            <form id="editPromoForm" method="post">
+                @Html.AntiForgeryToken()
+                <div id="form-summary-errors" class="text-danger mb-3" style="display:none;"></div>
+
+                <!-- ID là bắt buộc để API biết cập nhật record nào -->
+                <input type="hidden" id="Id" name="Id" />
+                <!-- CreatedAt và CreatedById không nên được gửi lên để cập nhật -->
+                @* <input type="hidden" id="CreatedAt" name="CreatedAt" /> *@
+                @* <input type="hidden" id="CreatedById" name="CreatedById" /> *@
+
+
+                <div class="form-group mb-3">
+                    <label for="Code" class="control-label text-light">Code</label>
+                    <input id="Code" name="Code" class="form-control" maxlength="20" />
+                    <span id="Code-error" class="text-danger field-validation-error"></span>
+                    <small class="form-text text-muted">Unique code users will enter to redeem coins (max 20 characters)</small>
+                </div>
+
+                <div class="form-group mb-3">
+                    <label for="CoinsAmount" class="control-label text-light">Coins Amount</label>
+                    <input id="CoinsAmount" name="CoinsAmount" type="number" class="form-control" min="1" max="1000" />
+                    <span id="CoinsAmount-error" class="text-danger field-validation-error"></span>
+                    <small class="form-text text-muted">Number of NovelCoins users will receive (1-1000)</small>
+                </div>
+
+                <div class="form-group mb-3">
+                    <label for="ExpiryDate" class="control-label text-light">Expiry Date</label>
+                    <input id="ExpiryDate" name="ExpiryDate" class="form-control" type="datetime-local" />
+                    <span id="ExpiryDate-error" class="text-danger field-validation-error"></span>
+                    <small class="form-text text-muted">Date when this promo code expires</small>
+                </div>
+
+                <div class="form-group form-check mb-3">
+                    <input id="IsActive" name="IsActive" type="checkbox" class="form-check-input" />
+                    <label for="IsActive" class="form-check-label text-light">Active</label>
+                    <small class="form-text text-muted d-block">Uncheck to disable this code</small>
+                </div>
+
+                <div class="form-group mb-3">
+                    <label for="MaxUses" class="control-label text-light">Maximum Uses</label>
+                    <input id="MaxUses" name="MaxUses" type="number" class="form-control" min="0" />
+                    <span id="MaxUses-error" class="text-danger field-validation-error"></span>
+                    <small class="form-text text-muted">Maximum number of times this code can be used (0 for unlimited)</small>
+                </div>
+
+                <div class="form-group mb-3">
+                    <label for="CurrentUses" class="control-label text-light">Current Uses</label>
+                    <input id="CurrentUses" name="CurrentUses" type="number" class="form-control" min="0" readonly />
+                    <span id="CurrentUses-error" class="text-danger field-validation-error"></span>
+                    <small class="form-text text-muted">Number of times this code has been used</small>
+                </div>
+
+                <div class="form-group mb-3">
+                    <label for="Description" class="control-label text-light">Description</label>
+                    <textarea id="Description" name="Description" class="form-control" rows="3" maxlength="100"></textarea>
+                    <span id="Description-error" class="text-danger field-validation-error"></span>
+                    <small class="form-text text-muted">Optional description (max 100 characters)</small>
+                </div>
+
+                <div class="form-group">
+                    <a href="@Url.Action("Index")" class="btn btn-secondary">Cancel</a>
+                    <button type="submit" class="btn btn-primary">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    window.promoEditPageConfig = {
+        promoId: @(promoCodeId ?? 0),
+        apiUrlBase: "@Url.Content("~/api/Admin/PromoApi")", // JS sẽ thêm /id
+        indexUrl: "@Url.Action("Index", "Promo", new { area = "Admin" })"
+    };
+</script>
+<script src="~/js/promoedit.js"></script>

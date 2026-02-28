@@ -1,0 +1,377 @@
+@{
+    ViewData["Title"] = "TTS Settings";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container mt-4">
+    <div class="card shadow-sm">
+        <div class="card-header bg-primary text-white">
+            <h3 class="mb-0"><i class="fas fa-robot me-2"></i>AI Voice Settings (IndexTTS)</h3>
+        </div>
+        <div class="card-body">
+            <div id="alertContainer"></div>
+
+            <form id="ttsForm">
+                <!-- Reference Audio Upload -->
+                <div class="mb-4">
+                    <label class="form-label fw-bold">My Voice Clone Source (.wav)</label>
+                    <div class="d-flex align-items-center gap-3">
+                        <audio id="currentAudioPreview" controls style="display:none; height: 40px;"></audio>
+                        <input type="file" id="speakerFile" class="form-control" accept=".wav" />
+                    </div>
+                    <div class="form-text">Upload a 5-10 second clean audio clip to clone the voice. Leave empty to keep current.</div>
+                </div>
+
+                <!-- Emotion Alpha Slider -->
+                <div class="mb-4">
+                    <label class="form-label fw-bold">Emotion Intensity (Alpha): <span id="alphaValue" class="badge bg-secondary">1.0</span></label>
+                    <input type="range" id="emoAlpha" class="form-range" min="0.1" max="2.0" step="0.1" value="1.0">
+                    <div class="d-flex justify-content-between text-muted small">
+                        <span>Low (0.1)</span>
+                        <span>Normal (1.0)</span>
+                        <span>High (2.0)</span>
+                    </div>
+                </div>
+
+                <!-- Style Dropdown -->
+                <div class="mb-4">
+                    <label class="form-label fw-bold">Voice Style</label>
+                    <select id="voiceStyle" class="form-select">
+                        <option value="Neutral">Neutral</option>
+                        <option value="Happy">Happy</option>
+                        <option value="Sad">Sad</option>
+                        <option value="Angry">Angry</option>
+                        <option value="Surprised">Surprised</option>
+                    </select>
+                </div>
+
+                <hr />
+                <h5 class="mb-3">Advanced Emotion Settings</h5>
+
+                <!-- Emotion Control Method -->
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Emotion Control Method</label>
+                    <select id="emoControlMethod" class="form-select">
+                        <option value="Same as the voice reference">Same as the voice reference</option>
+                        <option value="Use emotion reference audio">Use emotion reference audio</option>
+                        <option value="Use emotion vectors">Use emotion vectors</option>
+                    </select>
+                </div>
+
+                <!-- Emotion Reference Audio (Conditional) -->
+                <div id="emoRefAudioSection" class="mb-4" style="display:none;">
+                    <label class="form-label fw-bold">Emotion Reference Audio (.wav)</label>
+                    <div class="d-flex align-items-center gap-3">
+                        <audio id="currentEmoRefPreview" controls style="display:none; height: 40px;"></audio>
+                        <input type="file" id="emoRefFile" class="form-control" accept=".wav" />
+                    </div>
+                </div>
+
+                <!-- Emotion Vectors (Conditional) -->
+                <div id="emoVectorsSection" class="mb-4" style="display:none;">
+                    <label class="form-label fw-bold">Emotion Vectors</label>
+                    <div class="row">
+                        <div class="col-md-6 mb-2"><label class="small">Happy</label><input type="range" id="vec1" class="form-range" min="-5" max="5" step="0.1" value="0"></div>
+                        <div class="col-md-6 mb-2"><label class="small">Angry</label><input type="range" id="vec2" class="form-range" min="-5" max="5" step="0.1" value="0"></div>
+                        <div class="col-md-6 mb-2"><label class="small">Sad</label><input type="range" id="vec3" class="form-range" min="-5" max="5" step="0.1" value="0"></div>
+                        <div class="col-md-6 mb-2"><label class="small">Afraid</label><input type="range" id="vec4" class="form-range" min="-5" max="5" step="0.1" value="0"></div>
+                        <div class="col-md-6 mb-2"><label class="small">Disgusted</label><input type="range" id="vec5" class="form-range" min="-5" max="5" step="0.1" value="0"></div>
+                        <div class="col-md-6 mb-2"><label class="small">Melancholic</label><input type="range" id="vec6" class="form-range" min="-5" max="5" step="0.1" value="0"></div>
+                        <div class="col-md-6 mb-2"><label class="small">Surprised</label><input type="range" id="vec7" class="form-range" min="-5" max="5" step="0.1" value="0"></div>
+                        <div class="col-md-6 mb-2"><label class="small">Calm</label><input type="range" id="vec8" class="form-range" min="-5" max="5" step="0.1" value="0"></div>
+                    </div>
+                </div>
+
+                <!-- Other Advanced Settings -->
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Emotion Weight</label>
+                        <input type="number" id="emoWeight" class="form-control" step="0.05" value="0.65">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Emotion Randomness</label>
+                        <div class="form-check form-switch mt-2">
+                            <input class="form-check-input" type="checkbox" id="emoRandom">
+                            <label class="form-check-label" for="emoRandom">Enable Randomness</label>
+                        </div>
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label fw-bold">Emotion Text (Optional)</label>
+                    <input type="text" id="emoText" class="form-control" placeholder="Describe the emotion...">
+                </div>
+
+                <hr />
+                <h5 class="mb-3">Generation Parameters</h5>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label small">Temperature (0.1 - 2.0)</label>
+                        <input type="number" id="temperature" class="form-control" step="0.1" min="0.1" max="2.0" value="0.8">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label small">Top P (0.0 - 1.0)</label>
+                        <input type="number" id="topP" class="form-control" step="0.01" min="0.0" max="1.0" value="0.8">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label small">Top K (0 - 100)</label>
+                        <input type="number" id="topK" class="form-control" step="1" min="0" max="100" value="30">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label small">Max Mel Tokens</label>
+                        <input type="number" id="maxMelTokens" class="form-control" step="10" min="50" max="2048" value="1500">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label small">Speed (Not guaranteed)</label>
+                        <input type="number" id="speed" class="form-control" step="0.1" min="0.5" max="2.0" value="1.0">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label small">Length Penalty</label>
+                        <input type="number" id="lengthPenalty" class="form-control" step="0.1" min="-2.0" max="2.0" value="0.0">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label small">Num Beams</label>
+                        <input type="number" id="numBeams" class="form-control" step="1" min="1" max="10" value="1">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label small">Repetition Penalty</label>
+                        <input type="number" id="repetitionPenalty" class="form-control" step="0.1" min="0.1" max="20.0" value="10.0">
+                    </div>
+                </div>
+
+                <button type="submit" id="saveBtn" class="btn btn-primary">
+                    <span class="spinner-border spinner-border-sm d-none" role="status" aria-hidden="true"></span>
+                    Save Settings
+                </button>
+            </form>
+            
+            <hr class="my-4" />
+            
+            <!-- Test Area -->
+            <h4 class="mb-3">Test Voice</h4>
+            <div class="input-group mb-3">
+                <input type="text" id="testText" class="form-control" placeholder="Type something to say..." value="Hello, this is my new AI voice.">
+                <button class="btn btn-success" id="testBtn">
+                    <span class="spinner-border spinner-border-sm d-none" role="status" aria-hidden="true"></span>
+                    Generate Audio
+                </button>
+            </div>
+            
+            <div id="audioContainer" class="mt-3" style="display:none;">
+                <label class="form-label">Result:</label>
+                <audio id="testAudioPlayer" controls style="width: 100%;"></audio>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", async function() {
+            const alphaSlider = document.getElementById('emoAlpha');
+            const alphaDisplay = document.getElementById('alphaValue');
+            const alertContainer = document.getElementById('alertContainer');
+            
+            // Advanced Controls
+            const emoControlMethod = document.getElementById('emoControlMethod');
+            const emoRefSection = document.getElementById('emoRefAudioSection');
+            const emoVectorsSection = document.getElementById('emoVectorsSection');
+
+            function toggleAdvancedSections() {
+                const val = emoControlMethod.value;
+                emoRefSection.style.display = val === 'Use emotion reference audio' ? 'block' : 'none';
+                emoVectorsSection.style.display = val === 'Use emotion vectors' ? 'block' : 'none';
+            }
+            emoControlMethod.addEventListener('change', toggleAdvancedSections);
+
+            function showAlert(message, type = 'success') {
+                alertContainer.innerHTML = `
+                    <div class="alert alert-${type} alert-dismissible fade show" role="alert">
+                        ${message}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                `;
+            }
+
+            // Update slider value display
+            alphaSlider.addEventListener('input', (e) => alphaDisplay.innerText = e.target.value);
+
+            // 1. Load Settings on Page Load
+            try {
+                const res = await fetch('/api/UserAPI/tts-settings');
+                if(res.ok) {
+                    const data = await res.json();
+                    document.getElementById('emoAlpha').value = data.emoAlpha;
+                    alphaDisplay.innerText = data.emoAlpha;
+                    document.getElementById('voiceStyle').value = data.voiceStyle;
+                    
+                    if(data.currentSpeakerPromptPath) {
+                        const audioPreview = document.getElementById('currentAudioPreview');
+                        audioPreview.src = data.currentSpeakerPromptPath;
+                        audioPreview.style.display = "block";
+                    }
+
+                    // Load Advanced Settings
+                    if(data.emoControlMethod) emoControlMethod.value = data.emoControlMethod;
+                    if(data.emoWeight) document.getElementById('emoWeight').value = data.emoWeight;
+                    if(data.emoText) document.getElementById('emoText').value = data.emoText;
+                    if(data.emoRandom) document.getElementById('emoRandom').checked = data.emoRandom;
+                        
+                    if(data.currentEmotionReferencePath) {
+                        const emoPreview = document.getElementById('currentEmoRefPreview');
+                        emoPreview.src = data.currentEmotionReferencePath;
+                        emoPreview.style.display = "block";
+                    }
+
+                    // Load Vectors
+                    for(let i=1; i<=8; i++) {
+                        if(data[`vec${i}`]) document.getElementById(`vec${i}`).value = data[`vec${i}`];
+                    }
+
+                    // Load Generation Params
+                    if(data.temperature) document.getElementById('temperature').value = data.temperature;
+                    if(data.topP) document.getElementById('topP').value = data.topP;
+                    if(data.topK) document.getElementById('topK').value = data.topK;
+                    if(data.maxMelTokens) document.getElementById('maxMelTokens').value = data.maxMelTokens;
+                    if(data.speed) document.getElementById('speed').value = data.speed;
+                    if(data.lengthPenalty) document.getElementById('lengthPenalty').value = data.lengthPenalty;
+                    if(data.numBeams) document.getElementById('numBeams').value = data.numBeams;
+                    if(data.repetitionPenalty) document.getElementById('repetitionPenalty').value = data.repetitionPenalty;
+
+                    toggleAdvancedSections();
+                }
+            } catch(e) { 
+                console.error("Failed to load settings", e);
+                showAlert("Failed to load settings.", "danger");
+            }
+
+            // 2. Save Settings
+            document.getElementById('ttsForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const btn = document.getElementById('saveBtn');
+                const spinner = btn.querySelector('.spinner-border');
+                
+                btn.disabled = true;
+                spinner.classList.remove('d-none');
+                btn.childNodes[2].textContent = " Saving..."; 
+
+                try {
+                    const formData = new FormData();
+                    formData.append('EmoAlpha', document.getElementById('emoAlpha').value);
+                    formData.append('VoiceStyle', document.getElementById('voiceStyle').value);
+                    
+                    // Advanced
+                    formData.append('EmoControlMethod', emoControlMethod.value);
+                    formData.append('EmoWeight', document.getElementById('emoWeight').value);
+                    formData.append('EmoText', document.getElementById('emoText').value);
+                    formData.append('EmoRandom', document.getElementById('emoRandom').checked);
+
+                    // Generation Params
+                    formData.append('Temperature', document.getElementById('temperature').value);
+                    formData.append('TopP', document.getElementById('topP').value);
+                    formData.append('TopK', document.getElementById('topK').value);
+                    formData.append('MaxMelTokens', document.getElementById('maxMelTokens').value);
+                    formData.append('Speed', document.getElementById('speed').value);
+                    formData.append('LengthPenalty', document.getElementById('lengthPenalty').value);
+                    formData.append('NumBeams', document.getElementById('numBeams').value);
+                    formData.append('RepetitionPenalty', document.getElementById('repetitionPenalty').value);
+
+                    for(let i=1; i<=8; i++) {
+                        formData.append(`Vec${i}`, document.getElementById(`vec${i}`).value);
+                    }
+                    
+                    const fileInput = document.getElementById('speakerFile');
+                    if(fileInput.files[0]) {
+                        formData.append('SpeakerPromptFile', fileInput.files[0]);
+                    }
+
+                    const emoFileInput = document.getElementById('emoRefFile');
+                    if(emoFileInput.files[0]) {
+                        formData.append('EmotionReferenceFile', emoFileInput.files[0]);
+                    }
+
+                    const res = await fetch('/api/UserAPI/tts-settings', {
+                        method: 'POST',
+                        body: formData
+                    });
+
+                    if(res.ok) {
+                        showAlert("Settings Saved Successfully!");
+                        
+                        // Refresh previews
+                        if(fileInput.files[0]) {
+                             const reader = new FileReader();
+                             reader.onload = function(e) {
+                                 const audioPreview = document.getElementById('currentAudioPreview');
+                                 audioPreview.src = e.target.result;
+                                 audioPreview.style.display = "block";
+                             }
+                             reader.readAsDataURL(fileInput.files[0]);
+                        }
+                        if(emoFileInput.files[0]) {
+                             const reader = new FileReader();
+                             reader.onload = function(e) {
+                                 const emoPreview = document.getElementById('currentEmoRefPreview');
+                                 emoPreview.src = e.target.result;
+                                 emoPreview.style.display = "block";
+                             }
+                             reader.readAsDataURL(emoFileInput.files[0]);
+                        }
+
+                    } else {
+                        showAlert("Error saving settings.", "danger");
+                    }
+                } catch(e) {
+                    showAlert("Network error occurred.", "danger");
+                } finally {
+                    btn.disabled = false;
+                    spinner.classList.add('d-none');
+                    btn.childNodes[2].textContent = " Save Settings";
+                }
+            });
+
+            // 3. Generate Test Audio
+            document.getElementById('testBtn').addEventListener('click', async () => {
+                const text = document.getElementById('testText').value;
+                const player = document.getElementById('testAudioPlayer');
+                const audioContainer = document.getElementById('audioContainer');
+                const btn = document.getElementById('testBtn');
+                const spinner = btn.querySelector('.spinner-border');
+                
+                if(!text.trim()) {
+                    showAlert("Please enter some text.", "warning");
+                    return;
+                }
+
+                btn.disabled = true;
+                spinner.classList.remove('d-none');
+                btn.childNodes[2].textContent = " Generating...";
+
+                try {
+                    const res = await fetch('/api/UserAPI/generate-audio', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ text: text })
+                    });
+
+                    if(res.ok) {
+                        const blob = await res.blob();
+                        const url = URL.createObjectURL(blob);
+                        player.src = url;
+                        audioContainer.style.display = "block";
+                        player.play();
+                        showAlert("Audio generated!", "success");
+                    } else {
+                        const err = await res.json();
+                        showAlert("Error: " + (err.message || "Unknown error"), "danger");
+                    }
+                } catch(e) {
+                    showAlert("Failed to connect to AI engine.", "danger");
+                } finally {
+                    btn.disabled = false;
+                    spinner.classList.add('d-none');
+                    btn.childNodes[2].textContent = " Generate Audio";
+                }
+            });
+        });
+    </script>
+}

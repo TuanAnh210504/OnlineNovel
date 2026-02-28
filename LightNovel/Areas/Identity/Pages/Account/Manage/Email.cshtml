@@ -1,0 +1,62 @@
+﻿@page
+@model EmailModel
+@{
+    ViewData["Title"] = "Manage Email";
+    ViewData["ActivePage"] = ManageNavPages.Email;
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8 col-md-10">
+            <div class="card shadow bg-dark text-light">
+                <div class="card-header bg-primary text-white text-center py-3">
+                    <h3 class="mb-0 fs-4">@ViewData["Title"]</h3>
+                </div>
+                <div class="card-body p-4">
+                    <partial name="_StatusMessage" for="StatusMessage" />
+                    <form id="email-form" method="post">
+                        <div asp-validation-summary="All" class="text-danger" role="alert"></div>
+
+                        @if (Model.IsEmailConfirmed)
+                        {
+                            <div class="form-group mb-3">
+                                <label asp-for="Email" class="form-label text-light mb-1">Current Email</label>
+                                <div class="input-group">
+                                    <input asp-for="Email" class="form-control form-control-lg bg-dark text-light border-secondary" disabled />
+                                    <div class="input-group-append">
+                                        <span class="input-group-text bg-success text-white border-secondary">✓</span>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="form-group mb-3">
+                                <label asp-for="Email" class="form-label text-light mb-1">Current Email</label>
+                                <input asp-for="Email" class="form-control form-control-lg bg-dark text-light border-secondary" disabled />
+                                <div class="mt-2">
+                                    <button id="email-verification" type="submit" asp-page-handler="SendVerificationEmail" class="btn btn-outline-info">Send verification email</button>
+                                </div>
+                            </div>
+                        }
+
+                        <div class="form-group mb-3">
+                            <label asp-for="Input.NewEmail" class="form-label text-light mb-1">New Email</label>
+                            <input asp-for="Input.NewEmail" class="form-control form-control-lg bg-dark text-light border-secondary"
+                                   autocomplete="email" aria-required="true" placeholder="Please enter new email." />
+                            <span asp-validation-for="Input.NewEmail" class="text-danger"></span>
+                        </div>
+
+                        <div class="d-grid gap-2 mt-4">
+                            <button id="change-email-button" type="submit" asp-page-handler="ChangeEmail" class="btn btn-primary btn-lg">Change Email</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

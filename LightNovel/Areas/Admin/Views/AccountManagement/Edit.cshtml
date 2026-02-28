@@ -1,0 +1,76 @@
+﻿@model LightNovel.Areas.Admin.Controllers.EditUserViewModel
+@{
+    ViewData["Title"] = "Edit User"; string userId = ViewBag.UserId as string;
+}
+
+<div class="container-fluid">
+    <h1 class="mt-4">Edit User</h1>
+    <ol class="breadcrumb mb-4"><li class="breadcrumb-item"><a asp-area="Admin" asp-controller="Dashboard" asp-action="Index">Dashboard</a></li><li class="breadcrumb-item"><a asp-action="Index">Users</a></li><li class="breadcrumb-item active">Edit</li></ol>
+    <div class="card mb-4">
+        <div class="card-header"><i class="fas fa-user-edit mr-1"></i> Edit</div>
+        <div class="card-body">
+            <div id="editErrorDisplay" class="alert alert-danger" style="display:none;"></div>
+            <div id="editSuccessDisplay" class="alert alert-success" style="display:none;"></div> @* For success message *@
+
+            <form id="editUserForm" enctype="multipart/form-data">
+                @* Added enctype *@
+                <input type="hidden" asp-for="Id" id="Id" />
+
+                <div class="row">
+                    <div class="col-md-8">
+                        <div class="form-group"><label asp-for="Email" class="text-white"></label><input asp-for="Email" id="Email" class="form-control" /><span asp-validation-for="Email" class="text-danger"></span></div>
+                        <div class="form-group"><label asp-for="DisplayName" class="text-white"></label><input asp-for="DisplayName" id="DisplayName" class="form-control" /><span asp-validation-for="DisplayName" class="text-danger"></span></div>
+                        <div class="form-group"><label asp-for="About" class="text-white"></label><textarea asp-for="About" id="About" class="form-control" rows="3"></textarea><span asp-validation-for="About" class="text-danger"></span></div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-group text-center">
+                            <label class="form-label text-white">Current Profile Picture</label><br />
+                            <img id="previewImage" src="/images/default-user.png" alt="Profile Preview" style="width: 150px; height: 150px; object-fit: cover; border-radius: 50%; margin-bottom: 10px;" />
+                            <input type="file" id="NewProfileImageFile" name="NewProfileImageFile" class="form-control form-control-sm" accept="image/*" />
+                            <input type="hidden" id="ExistingProfileImagePath" asp-for="ProfileImage" /> @* To hold current image path if needed *@
+                            <div class="form-text text-muted">Upload a new image to change it.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <hr class="text-white" />
+
+                <div class="form-group"><label asp-for="Role" class="text-white"></label><select asp-for="Role" id="Role" class="form-control"><option value="">-- Select Role --</option></select><span asp-validation-for="Role" class="text-danger"></span></div>
+                <div class="form-group"><label asp-for="NewPassword" class="text-white"></label><input asp-for="NewPassword" id="NewPassword" type="password" class="form-control" /><span asp-validation-for="NewPassword" class="text-danger"></span><small class="form-text text-muted">Leave empty to keep current.</small></div>
+                <div class="form-group"><label asp-for="CurrentCoins" class="text-white"></label><input asp-for="CurrentCoins" id="CurrentCoins" type="number" class="form-control" /><span asp-validation-for="CurrentCoins" class="text-danger"></span><small class="form-text text-muted">Creates transaction record if changed.</small></div>
+
+                <div class="form-group mt-3">
+                    <button type="submit" id="editButton" class="btn btn-primary"><i class="fas fa-save"></i> Save</button>
+                    <a asp-action="Index" class="btn btn-secondary"><i class="fas fa-arrow-left"></i> Back to List</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+    <script src="~/js/admin-account-management.js" asp-append-version="true"></script>
+    <script>
+        $(document).ready(function() {
+            window.initUserEditPage('@userId'); // Call the main init function
+
+            // Image preview for Admin Edit page
+            $('#NewProfileImageFile').on('change', function() {
+                const fileInput = this;
+                const previewImg = document.getElementById('previewImage');
+                if (fileInput.files && fileInput.files[0]) {
+                    const reader = new FileReader();
+                    reader.onload = function (e) {
+                        previewImg.src = e.target.result;
+                    };
+                    reader.readAsDataURL(fileInput.files[0]);
+                } else {
+                    // If no file is selected, show the existing image or default
+                     previewImg.src = $('#ExistingProfileImagePath').val() || '/images/default-user.png';
+                }
+            });
+        });
+    </script>
+}

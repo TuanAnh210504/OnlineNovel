@@ -1,0 +1,52 @@
+﻿@{
+    ViewData["Title"] = "Delete Promo Code";
+    // Lấy ID từ RouteData hoặc ViewBag, được truyền từ PromoController
+    // Giả sử PromoController.Delete(int? id) đã set ViewBag.PromoCodeId = id;
+    var promoCodeId = ViewBag.PromoCodeId;
+}
+
+<div class="container-fluid">
+    <h1 class="h3 mb-2 text-gray-800">Delete Promo Code</h1>
+    <p class="mb-4">Are you sure you want to delete this promo code?</p>
+
+    <div class="card shadow mb-4">
+        <div class="card-header py-3">
+            <h6 class="m-0 font-weight-bold text-primary">Promo Code Details</h6>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-8" id="promoDetailsContainer">
+                    <!-- Chi tiết Promo Code sẽ được load vào đây bằng JavaScript -->
+                    <p><i class="fas fa-spinner fa-spin"></i> Loading details...</p>
+                </div>
+            </div>
+
+            <div class="alert alert-danger mt-4">
+                <i class="fas fa-exclamation-triangle mr-2"></i>
+                <strong>Warning:</strong> This action cannot be undone. Deleting this promo code will prevent users from redeeming it in the future.
+            </div>
+
+            <!-- Form để chứa AntiForgeryToken và nút submit -->
+            <form id="deletePromoForm" method="post">
+                @Html.AntiForgeryToken() <!-- Quan trọng cho việc gửi token -->
+                <!-- Không cần input hidden cho Id nữa vì ID được quản lý bởi JS và truyền qua URL API -->
+
+                <div class="form-group mt-4">
+                    <a href="@Url.Action("Index")" class="btn btn-secondary">Cancel</a>
+                    <button type="submit" class="btn btn-danger">
+                        <i class="fas fa-trash mr-1"></i> Delete Promo Code
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    window.promoDeletePageConfig = {
+        promoId: @(promoCodeId ?? 0), // Truyền ID, nếu null thì là 0 hoặc giá trị không hợp lệ để JS xử lý
+        apiUrlBase: "@Url.Content("~/api/Admin/PromoApi")", // URL cơ sở của API, JS sẽ nối thêm /id
+        indexUrl: "@Url.Action("Index", "Promo", new { area = "Admin" })" // URL để redirect
+    };
+</script>
+<script src="~/js/promodelete.js"></script>

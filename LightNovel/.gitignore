@@ -1,0 +1,22 @@
+# =========================
+# Ignore cho C# / .NET Core
+# =========================
+[Bb]in/
+[Oo]bj/
+*.user
+.vs/
+*.suo
+.idea/
+
+# =========================
+# Ignore cho Logs
+# =========================
+*.log
+build_log.txt
+
+# =========================
+# Ignore cho Python
+# =========================
+python_service/venv/
+python_service/__pycache__/
+*.pyc

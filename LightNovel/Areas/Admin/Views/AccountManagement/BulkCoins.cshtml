@@ -1,0 +1,99 @@
+﻿@model LightNovel.Areas.Admin.Controllers.BulkCoinOperationViewModel
+@{
+    ViewData["Title"] = "Bulk Coin Operation";
+}
+
+<div class="container-fluid">
+    <h1 class="mt-4">Bulk Coin Operation</h1>
+    <div class="card mb-4">
+        <div class="card-header"><i class="fas fa-coins"></i> Add/Remove Coins - Multiple Users</div>
+        <div class="card-body">
+            <div id="bulkCoinsSuccessMessage" class="alert alert-success" style="display:none;"></div>
+            <div id="bulkCoinsFailedUsers" class="alert alert-warning" style="display:none;"></div>
+            <div id="bulkCoinsErrorDisplay" class="alert alert-danger" style="display:none;"></div>
+
+            <form id="bulkCoinsForm">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label asp-for="UserIds" class="control-label text-white"></label> @* ADDED text-white *@
+                            <select id="userSelect" class="form-control" multiple="multiple"></select>
+                            <input type="hidden" asp-for="UserIds" id="selectedUserIds" />
+                            <span asp-validation-for="UserIds" class="text-danger"></span>
+                            <small class="form-text text-muted">Search & select users</small>
+                        </div>
+
+                        <div class="form-group">
+                            <label asp-for="TransactionType" class="control-label text-white"></label> @* ADDED text-white *@
+                            <select asp-for="TransactionType" id="transactionTypeSelectBulk" class="form-control">
+                                <option value="2">Bonus</option>       @* Correct if Bonus = 2 *@
+                                <option value="0">Purchase</option>    @* Correct if Purchase = 0 *@
+                                <option value="1">Spend</option>       @* Correct if Spend = 1 *@
+                                <option value="3">Expiration</option>  @* Correct if Expiration = 3 *@
+                            </select>
+                            <span asp-validation-for="TransactionType" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label asp-for="CoinsAmount" class="control-label text-white" id="coinsLabelBulk">Coins Amount</label> @* ADDED text-white (already had it for coinsLabelBulk) *@
+                            <input asp-for="CoinsAmount" id="CoinsAmountBulk" class="form-control" min="1" />
+                            <span asp-validation-for="CoinsAmount" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group">
+                            <label asp-for="Description" class="control-label text-white"></label> @* ADDED text-white *@
+                            <input asp-for="Description" id="DescriptionBulk" class="form-control" value="Bulk Operation" />
+                            <span asp-validation-for="Description" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group mt-4">
+                            <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+                            <button type="submit" id="processBulkCoinsBtn" class="btn btn-primary">Process Coin Operation</button>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    <script src="~/js/admin-account-management.js" asp-append-version="true"></script>
+    <script>$(document).ready(function() { window.initBulkCoinsPage(); });</script>
+}
+
+<style>
+    /* Target Select2 dropdown results */
+    .select2-container--default .select2-results__option {
+        color: #fff; /* White text for options in the dropdown */
+        background-color: #343a40; /* Dark background for options, adjust as needed */
+    }
+
+    /* Target highlighted/selected option in the dropdown */
+    .select2-container--default .select2-results__option--highlighted[aria-selected] {
+        background-color: #007bff; /* Bootstrap primary blue, or your theme's highlight color */
+        color: white;
+    }
+
+    /* Target the selected items displayed in the input box itself (the "pills") */
+    .select2-container--default .select2-selection--multiple .select2-selection__choice {
+        background-color: #007bff; /* Or your theme's pill background */
+        border-color: #0056b3; /* Or your theme's pill border */
+        color: black; /* White text for selected items */
+        padding-right: 5px; /* Adjust padding if needed */
+    }
+
+    .select2-container--default .select2-selection--multiple .select2-selection__choice__remove {
+        color: #f8f9fa; /* Lighter color for the 'x' remove button on pills */
+        margin-right: 5px;
+    }
+
+        .select2-container--default .select2-selection--multiple .select2-selection__choice__remove:hover {
+            color: #fff;
+            font-weight: bold;
+        }
+</style>

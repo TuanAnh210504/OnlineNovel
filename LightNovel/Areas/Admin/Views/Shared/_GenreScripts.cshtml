@@ -1,0 +1,109 @@
+﻿<script>
+    // Clear modal for adding new genre
+    function clearModal() {
+        $("#genreId").val("");
+        $("#genreName").val("");
+        $("#modalTitle").text("Add Genre");
+    }
+
+    // Set up modal for editing
+    function editGenre(id, name, currentPage, searchTerm) {
+        $("#genreId").val(id);
+        $("#genreName").val(name);
+        $("#currentPage").val(currentPage);
+        $("#currentSearchTerm").val(searchTerm);
+        $("#modalTitle").text("Edit Genre");
+        $("#genreModal").modal("show");
+    }
+
+    // Set up delete confirmation modal
+    function deleteGenre(id, name, currentPage, searchTerm) {
+        $("#deleteGenreId").val(id);
+        $("#deleteCurrentPage").val(currentPage);
+        $("#deleteSearchTerm").val(searchTerm);
+        $("#genreToDelete").text(name);
+        $("#deleteModal").modal("show");
+    }
+
+    // Confirm delete action
+    function confirmDelete() {
+        const id = $("#deleteGenreId").val();
+        const currentPage = $("#deleteCurrentPage").val();
+        const searchTerm = $("#deleteSearchTerm").val();
+
+        $.ajax({
+            url: "/Admin/Genre/Delete",
+            type: "POST",
+            contentType: "application/json",
+            data: JSON.stringify(parseInt(id)),
+            headers: {
+                "RequestVerificationToken": $('input[name="__RequestVerificationToken"]').val()
+            },
+            success: function (response) {
+                if (response.success) {
+                    // Close the modal
+                    $("#deleteModal").modal("hide");
+
+                    // Redirect to maintain the current page (adjusted if needed) and search term
+                    window.location.href = `/Admin/Genre/Index?page=${response.currentPage}&searchTerm=${encodeURIComponent(response.searchTerm)}`;
+                } else {
+                    alert(response.message);
+                }
+            },
+            error: function (error) {
+                console.error("Error:", error);
+                alert("An error occurred while deleting the genre.");
+            }
+        });
+    }
+
+    // Save genre (handles both create and edit)
+    function saveGenre() {
+        const id = $("#genreId").val();
+        const name = $("#genreName").val();
+        const currentPage = $("#currentPage").val();
+        const searchTerm = $("#currentSearchTerm").val();
+
+        if (!name.trim()) {
+            alert("Genre name cannot be empty!");
+            return;
+        }
+
+        const genre = { id: id ? parseInt(id) : 0, name: name };
+        const isEdit = id !== "";
+
+        $.ajax({
+            url: isEdit ? "/Admin/Genre/Edit" : "/Admin/Genre/Create",
+            type: "POST",
+            contentType: "application/json",
+            data: JSON.stringify(genre),
+            headers: {
+                "RequestVerificationToken": $('input[name="__RequestVerificationToken"]').val()
+            },
+            success: function (response) {
+                if (response.success) {
+                    // Close the modal
+                    $("#genreModal").modal("hide");
+
+                    // Redirect to maintain the current page and search term
+                    window.location.href = `/Admin/Genre/Index?page=${currentPage}&searchTerm=${encodeURIComponent(searchTerm)}`;
+                } else {
+                    alert(response.message);
+                }
+            },
+            error: function (error) {
+                console.error("Error:", error);
+                alert("An error occurred while saving the genre.");
+            }
+        });
+    }
+
+    $(document).ready(function() {
+        // Make sure the CSRF token is included in every AJAX request
+        $.ajaxSetup({
+            headers: {
+                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+            }
+        });
+    });
+</script>

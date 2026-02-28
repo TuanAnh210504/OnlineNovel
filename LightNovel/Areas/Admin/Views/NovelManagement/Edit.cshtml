@@ -1,0 +1,110 @@
+﻿@* Edit.cshtml - Admin/NovelManagement *@
+@model LightNovel.Models.Novel
+@{
+    ViewData["Title"] = "Edit Novel";
+    // ViewBag.NovelId is set by the controller and used by JS
+    string returnUrl = Context.Request.Query["returnUrl"];
+    if (string.IsNullOrEmpty(returnUrl)) {
+        returnUrl = Url.Action("Index"); // Fallback if no returnUrl
+    }
+}
+
+<h2 class="text-white">@ViewData["Title"]</h2>
+<hr class="text-white"/>
+
+<div id="editNovelErrorDisplay" class="alert alert-danger mt-2" style="display:none;"></div>
+<div id="editNovelSuccessDisplay" class="alert alert-success mt-2" style="display:none;"></div>
+
+<form id="editNovelForm" enctype="multipart/form-data">
+    @* Hidden field for the Novel ID, populated by JS after fetching data *@
+    <input type="hidden" id="Id" name="Id" asp-for="Id" />
+    @* Hidden field to carry over the returnUrl for redirection after successful save *@
+    <input type="hidden" name="returnUrl" value="@returnUrl" />
+    @* Hidden field to store the path of the current cover image, populated by JS *@
+    <input type="hidden" id="CurrentCoverImagePathHidden" name="CurrentCoverImage" />
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="form-group mb-3">
+                <label asp-for="Title" class="form-label text-white"></label>
+                <input asp-for="Title" id="Title" class="form-control bg-secondary text-white" />
+                <span asp-validation-for="Title" class="text-danger"></span>
+            </div>
+            <div class="form-group mb-3">
+                <label asp-for="AuthorName" class="form-label text-white"></label>
+                <input asp-for="AuthorName" id="AuthorName" class="form-control bg-secondary text-white" />
+                <span asp-validation-for="AuthorName" class="text-danger"></span>
+            </div>
+            <div class="form-group mb-3">
+                <label asp-for="Description" class="form-label text-white"></label>
+                <textarea asp-for="Description" id="Description" class="form-control bg-secondary text-white" rows="5"></textarea>
+                <span asp-validation-for="Description" class="text-danger"></span>
+            </div>
+            <div class="form-group mb-3">
+                <label asp-for="ReleaseDate" class="form-label text-white"></label>
+                <input asp-for="ReleaseDate" id="ReleaseDate" class="form-control bg-secondary text-white" type="date" />
+                <span asp-validation-for="ReleaseDate" class="text-danger"></span>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="form-group mb-3">
+                <label class="form-label text-white">Cover Image</label>
+                <div class="mb-2 text-center">
+                    <img id="currentCoverImagePreview" src="/images/default-cover.jpg" alt="Current Cover" style="width: 100%; max-width:200px; height: auto; object-fit: cover; border: 1px solid #444; display:block;" />
+                    <img id="newCoverImagePreview" src="#" alt="New Cover Preview" style="width: 100%; max-width:200px; height: auto; object-fit: cover; border: 1px solid #444; display:none; margin-top:5px;" />
+                </div>
+                <input type="file" name="CoverImageFile" id="CoverImageFileEdit" class="form-control form-control-sm bg-secondary text-white" accept="image/*" />
+                <small class="form-text text-muted">Upload a new image to change the current one.</small>
+                <span class="text-danger field-validation-error" data-valmsg-for="CoverImageFile"></span>
+            </div>
+            <div class="form-group mb-3">
+                <label asp-for="SelectedGenres" class="form-label text-white">Genres<span class="text-danger">*</span></label>
+                <p class="mb-1 text-primary small"><strong>Note: Must include ON-GOING or COMPLETE.</strong></p>
+                <select id="SelectedGenresEdit" name="SelectedGenres" class="form-control genre-select-edit bg-secondary text-white" multiple="multiple">
+                    @* Options will be populated by JavaScript *@
+                </select>
+                <small class="form-text text-muted">Select one or more genres.</small>
+                <span class="text-danger field-validation-error" data-valmsg-for="SelectedGenres" id="selectedGenresEditError"></span>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-3">
+        <button type="submit" id="editNovelButton" class="btn btn-primary">
+            <i class="fas fa-save"></i> Save Changes
+        </button>
+        <a href="@returnUrl" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Back
+        </a>
+    </div>
+</form>
+
+@section Styles {
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/select2-bootstrap-5-theme@1.3.0/dist/select2-bootstrap-5-theme.min.css" rel="stylesheet" />
+    <style>
+        /* Your Select2 dark theme styles from Create.cshtml can be reused or centralized */
+        .select2-container--bootstrap-5 .select2-selection--multiple { background-color: #343a40 !important; border-color: #6c757d !important; color:white !important; }
+        .select2-container--bootstrap-5 .select2-selection--multiple .select2-selection__choice { background-color: #007bff !important; color: white !important; border: 1px solid #0056b3 !important; }
+        .select2-container--bootstrap-5 .select2-selection--multiple .select2-selection__choice__remove { color: #f8f9fa !important; }
+        .select2-container--bootstrap-5 .select2-dropdown { background-color: #212529 !important; border-color: #495057 !important; }
+        .select2-container--bootstrap-5 .select2-results__option { color: white !important; background-color: #212529 !important;}
+        .select2-container--bootstrap-5 .select2-results__option--highlighted { background-color: #007bff !important; color: #fff !important;}
+        .select2-container--bootstrap-5 .select2-search--dropdown .select2-search__field { background-color: #343a40 !important; border:1px solid #495057 !important; color: #fff !important; }
+        .select2-container--bootstrap-5 .select2-selection--multiple .select2-selection__placeholder { color: #adb5bd !important; }
+        .select2-container--bootstrap-5.input-validation-error .select2-selection--multiple { border-color: #dc3545 !important; }
+        .field-validation-error { display: block; width: 100%; margin-top: .25rem; font-size: .875em; color: #dc3545; }
+    </style>
+}
+
+@section Scripts {
+    @await Html.PartialAsync("_ValidationScriptsPartial")
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    <script src="~/js/admin-novel-management.js" asp-append-version="true"></script>
+    <script>
+        $(document).ready(function() {
+            // Pass the novelId from ViewBag to the init function
+            window.initNovelEditPage(@ViewBag.NovelId);
+        });
+    </script>
+}

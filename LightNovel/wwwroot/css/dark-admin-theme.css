@@ -1,0 +1,213 @@
+﻿/* Dark Theme for LightNovel Admin */
+:root {
+    --dark-bg: #121212;
+    --dark-card-bg: #1e1e1e;
+    --dark-header-bg: #252525;
+    --dark-text: #e0e0e0;
+    --dark-text-secondary: #aaaaaa;
+    --dark-border: #333333;
+    --dark-input-bg: #2a2a2a;
+    --dark-hover: #303030;
+    --dark-active: #3a3a3a;
+}
+
+body {
+    background-color: var(--dark-bg);
+    color: var(--dark-text);
+}
+
+/* Text colors */
+.text-gray-800 {
+    color: #e0e0e0 !important;
+}
+
+.text-muted {
+    color: var(--dark-text-secondary) !important;
+}
+
+.text-primary {
+    color: #64b5f6 !important;
+}
+
+/* Cards */
+.card {
+    background-color: var(--dark-card-bg);
+    border-color: var(--dark-border);
+}
+
+.card-header {
+    background-color: var(--dark-header-bg);
+    border-color: var(--dark-border);
+}
+
+/* Tables */
+.table {
+    color: var(--dark-text);
+}
+
+.table-bordered {
+    border-color: var(--dark-border);
+}
+
+    .table-bordered th,
+    .table-bordered td {
+        border-color: var(--dark-border);
+    }
+
+    .table-bordered thead th {
+        border-bottom-color: var(--dark-border);
+    }
+
+/* Form controls */
+.form-control {
+    background-color: var(--dark-input-bg);
+    border-color: var(--dark-border);
+    color: var(--dark-text);
+}
+
+    .form-control:focus {
+        background-color: var(--dark-input-bg);
+        color: var(--dark-text);
+    }
+
+.input-group-text {
+    background-color: var(--dark-header-bg);
+    border-color: var(--dark-border);
+    color: var(--dark-text);
+}
+
+/* Buttons - keep original colors for better contrast */
+.btn-outline-secondary {
+    color: #adb5bd;
+    border-color: #6c757d;
+}
+
+    .btn-outline-secondary:hover {
+        background-color: #6c757d;
+        color: #fff;
+    }
+
+/* Alert modifications */
+.alert-success {
+    background-color: #1b5e20;
+    color: #e8f5e9;
+    border-color: #2e7d32;
+}
+
+.alert-danger {
+    background-color: #771313;
+    color: #ffcdd2;
+    border-color: #c62828;
+}
+
+.alert-warning {
+    background-color: #664d03;
+    color: #fff3cd;
+    border-color: #997404;
+}
+
+/* Badge adjustments */
+.badge-success {
+    background-color: #2e7d32;
+}
+
+.badge-danger {
+    background-color: #c62828;
+}
+
+.badge-warning {
+    background-color: #f9a825;
+    color: #212121;
+}
+
+.badge-secondary {
+    background-color: #546e7a;
+}
+
+/* Pagination */
+.pagination .page-link {
+    background-color: var(--dark-card-bg);
+    border-color: var(--dark-border);
+    color: var(--dark-text);
+}
+
+.pagination .page-item.active .page-link {
+    background-color: #1976d2;
+    border-color: #1976d2;
+    color: white;
+}
+
+.pagination .page-item.disabled .page-link {
+    background-color: var(--dark-header-bg);
+    border-color: var(--dark-border);
+    color: var(--dark-text-secondary);
+}
+
+/* Modal adjustments if needed */
+.modal-content {
+    background-color: var(--dark-card-bg);
+    border-color: var(--dark-border);
+}
+
+.modal-header, .modal-footer {
+    border-color: var(--dark-border);
+}
+
+/* Search input specific adjustments */
+.navbar-search .form-control.bg-light {
+    background-color: var(--dark-input-bg) !important;
+    color: var(--dark-text);
+    border-color: var(--dark-border) !important;
+}
+
+/* Dropdown menus */
+.dropdown-menu {
+    background-color: var(--dark-card-bg);
+    border-color: var(--dark-border);
+}
+
+.dropdown-item {
+    color: var(--dark-text);
+}
+
+    .dropdown-item:hover {
+        background-color: var(--dark-hover);
+        color: var(--dark-text);
+    }
+
+/* Definition lists */
+dt {
+    color: var(--dark-text-secondary);
+}
+
+/* Links */
+a {
+    color: #64b5f6;
+}
+
+    a:hover {
+        color: #90caf9;
+    }
+
+/* Button groups */
+.btn-group .btn {
+    border-color: var(--dark-border);
+}
+
+/* Close button */
+.close {
+    color: var(--dark-text);
+}
+
+    .close:hover {
+        color: white;
+    }
+
+/* Sort icons */
+.fas.fa-sort,
+.fas.fa-sort-alpha-down,
+.fas.fa-sort-alpha-up,
+.fas.fa-sort-numeric-down,
+.fas.fa-sort-numeric-up {
+    color: var(--dark-text-secondary);
+}

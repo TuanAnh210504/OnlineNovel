@@ -1,0 +1,99 @@
+﻿@* Edit.cshtml - Admin/Chapter *@
+@{
+    ViewData["Title"] = "Edit Chapter";
+    int chapterId = ViewBag.ChapterId ?? 0;
+    int currentPage = ViewBag.CurrentPage ?? 1; // For cancel button
+}
+
+<h2 class="text-white">Edit Chapter for <span id="novelTitleHeaderEdit" class="text-info">Novel</span></h2>
+<p class="text-white">Editing Chapter: <strong id="chapterTitleHeaderEdit" class="text-warning">Loading...</strong></p>
+<hr class="text-white" />
+
+<div id="statusMessageContainerEdit" class="mt-2"></div>
+<div id="loadingIndicatorEditChapter" class="text-center" style="display:none;"><div class="spinner-border text-light"></div></div>
+
+<div class="container-fluid p-0" id="editChapterFormContainer" style="display:none;">
+    <div class="row">
+        <div class="col-12">
+            <form id="editChapterForm">
+                <input type="hidden" id="idHiddenEdit" name="Id" value="@chapterId" />
+                <input type="hidden" id="novelIdHiddenEdit" name="NovelId" /> @* JS will populate this *@
+                <input type="hidden" id="currentPageHiddenEdit" value="@currentPage" />
+
+                <div class="form-group mb-3">
+                    <label for="chapterNumberEdit" class="control-label text-white">Chapter Number<span class="text-danger">*</span></label>
+                    <input type="number" id="chapterNumberEdit" name="ChapterNumber" class="form-control bg-secondary text-white" required />
+                    <span class="text-danger field-validation-error" id="chapterNumberEditError"></span>
+                </div>
+
+                <div class="form-group mb-3">
+                    <label for="titleEdit" class="control-label text-white">Title<span class="text-danger">*</span></label>
+                    <input type="text" id="titleEdit" name="Title" class="form-control bg-secondary text-white" required />
+                    <span class="text-danger field-validation-error" id="titleEditError"></span>
+                </div>
+
+                <div class="form-group mb-3">
+                    <label for="contentEdit" class="control-label text-white">Content (Max 50000 characters)<span class="text-danger">*</span></label>
+                    <textarea id="contentEdit" name="Content" class="form-control bg-secondary text-white w-100" rows="10" style="min-height: 300px"></textarea>
+                    <span class="text-danger field-validation-error" id="contentEditError"></span>
+                </div>
+
+                <div class="form-group mb-3">
+                    <label for="releaseDateEdit" class="control-label text-white">Release Date<span class="text-danger">*</span></label>
+                    <input type="date" id="releaseDateEdit" name="ReleaseDate" class="form-control bg-secondary text-white" required />
+                    <span class="text-danger field-validation-error" id="releaseDateEditError"></span>
+                </div>
+
+                <div class="form-group mt-3">
+                    <button type="submit" id="submitEditChapterBtn" class="btn btn-primary">
+                        <i class="fas fa-save"></i> Save Changes
+                    </button>
+                    <a id="cancelEditChapterBtn" href="#" class="btn btn-secondary">
+                        @* JS will set href *@
+                        <i class="fas fa-times"></i> Cancel
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<style>    /* Your existing styles */
+    .form-control {
+        max-width: 100% !important;
+    }
+
+    .form-group {
+        width: 100% !important;
+    }
+
+    .container-fluid {
+        padding-left: 0;
+        padding-right: 0;
+    }
+
+    .field-validation-error {
+        display: block;
+    }
+
+    .input-validation-error {
+        border-color: #dc3545 !important;
+    }
+</style>
+
+@section Scripts {
+    <script src="~/js/chapter-api-client.js" asp-append-version="true"></script>
+    <script src="~/js/admin-chapter-management.js" asp-append-version="true"></script>
+    <script>
+        $(document).ready(function() {
+            const chapterId = parseInt('@ViewBag.ChapterId');
+            const currentPageForCancel = parseInt('@ViewBag.CurrentPage');
+            if (chapterId > 0) {
+                window.initChapterEditPage(chapterId, currentPageForCancel);
+            } else {
+                $('#statusMessageContainerEdit').html('<div class="alert alert-danger">Chapter ID is missing. Cannot initialize edit page.</div>').show();
+                $('#submitEditChapterBtn').prop('disabled', true);
+            }
+        });
+    </script>
+}

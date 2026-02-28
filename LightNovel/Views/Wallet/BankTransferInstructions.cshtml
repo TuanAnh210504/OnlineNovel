@@ -1,0 +1,90 @@
+﻿@using System.Security.Claims
+@{
+    ViewData["Title"] = "Bank Transfer Instructions";
+}
+@* No model needed *@
+
+<div class="container my-4">
+    <nav aria-label="breadcrumb">
+        <!-- Breadcrumb -->
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="@Url.Action("Index", "Home")">Home</a></li>
+            <li class="breadcrumb-item"><a href="@Url.Action("Index", "Wallet")">Wallet</a></li>
+            <li class="breadcrumb-item"><a href="@Url.Action("PurchaseCoins", "Wallet")">Purchase Coins</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Bank Transfer Instructions</li>
+        </ol>
+    </nav>
+
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <div class="card shadow bg-dark text-light">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">Bank Transfer Instructions</h5>
+                </div>
+                <div class="card-body">
+                    <div id="bankTransferContentLoading" class="text-center p-5">
+                        <div class="spinner-border text-info" style="width: 3rem; height: 3rem;" role="status"></div>
+                        <p class="mt-3 text-muted">Loading instructions, please wait...</p>
+                    </div>
+                    <div id="bankTransferContent" style="display:none;">
+                        <div class="text-center mb-4">
+                            <i class="bi bi-bank text-info display-1"></i>
+                            <h4 class="mt-3">Complete Your Bank Transfer</h4>
+                            <p class="text-muted">Please follow these instructions to complete your payment</p>
+                        </div>
+
+                        <div class="alert alert-warning">
+                            <i class="bi bi-exclamation-triangle me-2"></i>
+                            <strong>Important:</strong> Please include the reference code in your transfer description!
+                        </div>
+
+                        <div class="card bg-dark border-secondary mb-4">
+                            <div class="card-header bg-secondary text-white"><h6 class="mb-0">Purchase Summary</h6></div>
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between mb-2 text-white"><span>NovelCoins:</span><strong id="bankSummaryCoins">--</strong></div>
+                                <div class="d-flex justify-content-between mb-2 text-white"><span>Total Amount:</span><strong id="bankSummaryTotalPrice" class="text-success">-- VND</strong></div>
+                                <div class="d-flex justify-content-between text-white"><span>Reference Code:</span><span class="text-warning bg-dark p-1 rounded"><strong id="bankSummaryRefCode">--</strong></span></div>
+                            </div>
+                        </div>
+
+                        <div class="card bg-dark border-info mb-4">
+                            <div class="card-header bg-info text-dark"><h6 class="mb-0">Bank Account Details</h6></div>
+                            <div class="card-body" id="bankDetailsSection">
+                                <!-- Populated by JS -->
+                                <p class="text-muted">Loading bank details...</p>
+                            </div>
+                        </div>
+
+                        <div class="card bg-dark border-warning mb-4">
+                            <div class="card-header bg-warning text-dark"><h6 class="mb-0">Next Steps</h6></div>
+                            <div class="card-body"><ol id="bankNextSteps" class="mb-0 text-light"></ol></div>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            @* The WalletController GET /VerifyBankTransfer takes 'reference'.
+                               JS will construct this link.
+                            *@
+                            <a href="#" id="verifyBankTransferLink" class="btn btn-primary btn-lg disabled">
+                                <i class="bi bi-check-circle me-2"></i>I Have Made The Transfer (Simulated Verification)
+                            </a>
+                            <a href="@Url.Action("PurchaseCoins", "Wallet")" class="btn btn-outline-secondary">
+                                <i class="bi bi-arrow-left me-2"></i>Back to Purchase Options
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        window.viewData = {}; // Data will come from URL params
+        window.authInfo = {             
+            isAuthenticated: @Json.Serialize(User.Identity.IsAuthenticated),
+            isAdmin: @Json.Serialize(User.IsInRole("Admin")),
+            userId: @Json.Serialize(User.FindFirstValue(System.Security.Claims.ClaimTypes.NameIdentifier)) };
+    </script>
+    <script src="~/js/wallet-view-manager.js" asp-append-version="true"></script>
+}

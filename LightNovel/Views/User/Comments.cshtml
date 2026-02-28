@@ -1,0 +1,62 @@
+﻿@model LightNovel.Models.UserCommentsViewModel
+
+@{
+    ViewData["Title"] = "My Comments";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/userComments.css" />
+}
+
+<partial name="_ProfileNav" model='ViewData["User"] as LightNovel.Models.ApplicationUser' />
+
+<div class="container mt-4">
+    <div class="mb-4">
+        <div class="d-flex justify-content-between align-items-center">
+            <h2 class="category-title text-white">My Comments</h2>
+            <p class="text-light">Review all comments you've made on novels and chapters.</p>
+        </div>
+    </div>
+
+    <ul class="nav nav-tabs bg-dark mb-4" id="commentsTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link bg-black active text-light" id="novel-comments-tab" data-bs-toggle="tab" data-bs-target="#novel-comments"
+                    type="button" role="tab" aria-controls="novel-comments" aria-selected="true">
+                Novel Comments (0)
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link bg-black text-light" id="chapter-comments-tab" data-bs-toggle="tab" data-bs-target="#chapter-comments"
+                    type="button" role="tab" aria-controls="chapter-comments" aria-selected="false">
+                Chapter Comments (0)
+            </button>
+        </li>
+    </ul>
+
+    <div class="tab-content" id="commentsTabsContent">
+        <!-- Novel Comments Tab -->
+        <div class="tab-pane fade show active" id="novel-comments" role="tabpanel" aria-labelledby="novel-comments-tab">
+            <!-- Novel comments will be populated by JavaScript -->
+            <div class="loading-spinner text-center">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chapter Comments Tab -->
+        <div class="tab-pane fade" id="chapter-comments" role="tabpanel" aria-labelledby="chapter-comments-tab">
+            <!-- Chapter comments will be populated by JavaScript -->
+            <div class="loading-spinner text-center">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/userComments.js"></script>
+}

@@ -1,0 +1,91 @@
+﻿@using System.Security.Claims
+@* Remove the @model directive if this page's data is now fully handled by JavaScript *@
+@{
+    ViewData["Title"] = "Verify Bank Transfer";
+}
+@Html.AntiForgeryToken() @* For the form POST *@
+
+<div class="container my-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="@Url.Action("Index", "Home")">Home</a></li>
+            <li class="breadcrumb-item"><a href="@Url.Action("Index", "Wallet")">Wallet</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Verify Bank Transfer</li>
+        </ol>
+    </nav>
+
+    <div id="verifyBankTransferMessages">
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                @TempData["ErrorMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+    </div>
+
+
+    <div class="row">
+        <div class="col-lg-6 mx-auto">
+            <div class="card shadow bg-dark text-light">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0">Verify Your Bank Transfer</h5>
+                </div>
+                <div class="card-body">
+                    <div class="text-center mb-4">
+                        <i class="bi bi-shield-check text-warning display-1"></i>
+                        <h4 class="mt-3">Confirm Your Transfer</h4>
+                        <p class="text-muted">Please provide your transaction details to verify your bank transfer</p>
+                    </div>
+
+                    @* This form will still POST to WalletController for now, unless you move its POST to API too *@
+                    <form id="verifyBankTransferForm" method="post" asp-controller="Wallet" asp-action="VerifyBankTransfer">
+                        @* @Html.AntiForgeryToken() is already at the top of the page *@
+                        <div class="mb-3">
+                            <label for="ReferenceCode" class="form-label">Reference Code</label>
+                            @* JS will populate this value if navigating here from a JS-driven flow *@
+                            <input type="text" class="form-control bg-dark text-light" id="ReferenceCode" name="ReferenceCode" value="" readonly>
+                            <div class="form-text text-muted">This is the unique code for your transaction</div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="TransferConfirmation" class="form-label">Transfer Confirmation (Optional)</label>
+                            <textarea class="form-control bg-dark text-light" id="TransferConfirmation" name="TransferConfirmation" rows="3" placeholder="e.g., Bank name, Sender name, Time of transfer"></textarea>
+                            <div class="form-text text-muted">Provide any details that can help us verify your transfer quickly.</div>
+                        </div>
+
+                        <div class="alert alert-info">
+                            <div class="d-flex">
+                                <i class="bi bi-info-circle-fill me-2 fs-4"></i>
+                                <div>
+                                    <strong>Note:</strong> This verification is simulated. In a real application, an administrator would verify the bank transfer.
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-success btn-lg">
+                                <i class="bi bi-check-circle me-2"></i>Submit Verification
+                            </button>
+                            <a href="@Url.Action("Index", "Wallet")" class="btn btn-outline-secondary">
+                                <i class="bi bi-arrow-left me-2"></i>Return to Wallet
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        window.viewData = {
+            referenceCode: '@(ViewData["ReferenceCode"]?.ToString() ?? "")' // Pass initial ref code if available
+        };
+        window.authInfo = {             isAuthenticated: @Json.Serialize(User.Identity.IsAuthenticated),
+            isAdmin: @Json.Serialize(User.IsInRole("Admin")),
+            userId: @Json.Serialize(User.FindFirstValue(System.Security.Claims.ClaimTypes.NameIdentifier)) };
+    </script>
+    <script src="~/js/wallet-view-manager.js" asp-append-version="true"></script>
+}

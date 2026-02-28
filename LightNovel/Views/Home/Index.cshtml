@@ -1,0 +1,60 @@
+﻿@using System.Linq
+@model List<LightNovel.Models.NovelViewModel>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>LightNovelLT</title>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="~/css/site.css" rel="stylesheet" />
+
+</head>
+
+<body>
+
+    <!-- Banner Section -->
+    <div class="banner-section text-white p-5 mb-4 rounded">
+        <h1 class="display-5 fw-bold">
+            <span class="text-white px-2" style="background-color: rgba(0, 0, 0, 0.6);">Read Light Novel & Web Novel!</span>
+        </h1>
+        <p class="lead mt-3">
+            <span class="text-white px-2" style="background-color: rgba(0, 0, 0, 0.6);">
+                Looking for a great place to read Light Novels? <strong>Light Novel Verse</strong> is a very special platform...
+            </span>
+        </p>
+        <p>
+            <span class="text-white px-2" style="background-color: rgba(0, 0, 0, 0.6);">Start reading now to explore this mysterious fantasy world!</span>
+        </p>
+    </div>
+
+    <!-- Ongoing Release Section -->
+    <div class="container">
+        <h2 class="category-title text-white mb-3">New Ongoing Release</h2>
+        <div id="ongoing-novels-container" class="mb-5"></div>
+    </div>
+
+    <!-- Ranking Section -->
+    <div class="container mt-5">
+        <h2 class="category-title text-white mb-3">Ranking</h2>
+        <div class="row g-4">
+            <!-- Most Read Ranking -->
+            <div class="col-md-6">
+                <h3 class="category-title text-white mb-3">Most Read</h3>
+                <div id="mostRate"></div>
+               
+            </div>
+            <div class="col-md-6">
+                <h3 class="category-title text-white mb-3">Top Rated</h3>
+                <div id="topRated"></div>
+            </div>
+        </div>
+    </div>
+    <script src="~/js/homeapi.js"></script>
+</body>
+
+</html>
+    

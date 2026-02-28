@@ -1,0 +1,73 @@
+﻿@* Delete.cshtml - Admin/Chapter *@
+@{
+    ViewData["Title"] = "Delete Chapter";
+    int chapterId = ViewBag.ChapterId ?? 0;
+    int currentPage = ViewBag.CurrentPage ?? 1; // For cancel button
+    // NovelId and NovelTitle will be fetched by JS
+}
+
+<div class="container-fluid p-0">
+    <div class="card bg-dark text-white mb-4">
+        <div class="card-header bg-danger">
+            <h3 class="mb-0 text-white"><i class="fas fa-trash-alt me-2"></i> Delete Chapter</h3>
+        </div>
+        <div class="card-body">
+            <div id="statusMessageContainerDelete" class="mt-2"></div>
+            <div id="loadingIndicatorDeleteChapter" class="text-center" style="display:none;"><div class="spinner-border text-light"></div></div>
+
+            <div id="deleteChapterConfirmationContent" style="display:none;">
+                <div class="alert alert-danger mb-4">
+                    @* Changed from warning *@
+                    <h5 class="alert-heading"><i class="fas fa-exclamation-triangle me-2"></i> Warning!</h5>
+                    <p>Are you sure you want to delete this chapter? This action <strong>cannot be undone</strong>.</p>
+                </div>
+
+                <div class="chapter-details p-3 border border-secondary rounded mb-4">
+                    <h4 class="text-warning" id="chapterTitleToDeleteConfirm">(Loading chapter title...)</h4>
+                    <p class="text-muted">From novel: <strong id="novelTitleForDeleteConfirm">(Loading novel title...)</strong></p>
+                    <hr class="border-secondary" />
+                    <dl class="row">
+                        <dt class="col-sm-3">Chapter Number:</dt>
+                        <dd class="col-sm-9" id="chapterNumberToDeleteConfirm"></dd>
+                        <dt class="col-sm-3">Release Date:</dt>
+                        <dd class="col-sm-9" id="releaseDateToDeleteConfirm"></dd>
+                    </dl>
+                </div>
+
+                <div class="d-flex justify-content-between">
+                    <button type="button" id="confirmDeleteChapterBtn" class="btn btn-danger" data-chapter-id="@chapterId" data-current-page="@currentPage">
+                        <i class="fas fa-trash-alt me-1"></i> Confirm Delete
+                    </button>
+                    <a id="cancelDeleteChapterBtn" href="#" class="btn btn-secondary">
+                        @* JS will set href *@
+                        <i class="fas fa-arrow-left me-1"></i> Cancel & Return
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .chapter-details {
+        background-color: rgba(0, 0, 0, 0.2);
+    }
+</style>
+
+@section Scripts {
+    <script src="~/js/chapter-api-client.js" asp-append-version="true"></script>
+    <script src="~/js/admin-chapter-management.js" asp-append-version="true"></script>
+    <script>
+        $(document).ready(function() {
+            const chapterId = parseInt('@ViewBag.ChapterId');
+            const currentPageForCancel = parseInt('@ViewBag.CurrentPage'); // This is for the Index page number
+             if (chapterId > 0) {
+                // Pass chapterId and the page number of the Chapter Index to return to
+                window.initChapterDeletePage(chapterId, currentPageForCancel);
+            } else {
+                 $('#statusMessageContainerDelete').html('<div class="alert alert-danger">Chapter ID is missing. Cannot display delete confirmation.</div>').show();
+                 $('#confirmDeleteChapterBtn').prop('disabled', true);
+            }
+        });
+    </script>
+}

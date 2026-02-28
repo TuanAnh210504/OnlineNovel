@@ -1,0 +1,119 @@
+/* userHistory.css - Styling for Reading History page */
+
+/* Category Title */
+.category-title {
+    border-left: 4px solid #0d6efd;
+    padding-left: 1rem;
+    font-size: 1.5rem;
+    margin-bottom: 0.5rem;
+}
+
+/* History Card Styling */
+.update-card {
+    transition: transform 0.2s ease;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+    .update-card:hover {
+        transform: translateY(-3px);
+        border-color: rgba(13, 110, 253, 0.5);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+    }
+
+    /* Improved card body styling */
+    .update-card .card-body {
+        padding: 1.5rem;
+    }
+
+.history-cover {
+    width: 100%;
+    height: 100%;
+    max-height: 300px;
+    object-fit: cover;
+    border-top-left-radius: 3px;
+    border-bottom-left-radius: 3px;
+}
+
+.history-title {
+    font-size: 1.5rem;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+    color: #e9ecef;
+    letter-spacing: 0.02em;
+}
+
+.history-date {
+    font-size: 0.9rem;
+    color: #adb5bd;
+    background-color: rgba(255, 255, 255, 0.05);
+    padding: 2px 8px;
+    border-radius: 4px;
+}
+
+.history-chapter-info {
+    font-size: 1.1rem;
+    margin: 1rem 0;
+    padding: 0.5rem 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.history-chapter-title {
+    color: #e9ecef;
+    font-weight: 500;
+    font-size: 1.1rem;
+    display: inline-block;
+    margin-left: 0.5rem;
+}
+
+.badge.bg-primary {
+    font-size: 0.9rem;
+    padding: 0.35rem 0.65rem;
+    letter-spacing: 0.03em;
+}
+
+/* Button styling */
+.history-link {
+    padding: 0.5rem 1.25rem;
+    font-weight: 500;
+    margin-top: 0.5rem;
+    transition: all 0.3s ease;
+}
+
+    .history-link:hover {
+        transform: scale(1.05);
+        box-shadow: 0 2px 8px rgba(13, 110, 253, 0.4);
+    }
+
+/* Pagination Styling */
+.pagination .page-item .page-link {
+    background-color: #343a40;
+    border-color: #495057;
+    color: #e9ecef;
+}
+
+.pagination .page-item.active .page-link {
+    background-color: #0d6efd;
+    border-color: #0d6efd;
+}
+
+.pagination .page-item.disabled .page-link {
+    color: #6c757d;
+    background-color: #343a40;
+}
+
+.pagination .page-item .page-link:hover:not(.disabled) {
+    background-color: #495057;
+}
+
+/* Loading Spinner */
+.spinner-border {
+    width: 3rem;
+    height: 3rem;
+}
+
+/* Empty State Message */
+#emptyHistoryMessage .alert {
+    background-color: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.2);
+}

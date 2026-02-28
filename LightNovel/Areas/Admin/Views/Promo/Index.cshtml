@@ -1,0 +1,94 @@
+﻿@using System.Text.Encodings.Web
+@{
+    ViewData["Title"] = "Promo Codes Management";
+    string initialSortOrder = ViewData["CodeSortParam"]?.ToString() ?? "code_asc";
+    string initialSearchString = ViewData["CurrentFilter"]?.ToString() ?? "";
+    string tempDataSuccess = TempData["SuccessMessage"]?.ToString() ?? "";
+}
+
+<div class="container-fluid">
+    <h1 class="h3 mb-2 text-gray-800">Promo Codes Management</h1>
+    <p class="mb-4">Create and manage promotional codes for users to redeem NovelCoins.</p>
+
+    <div id="alertPlaceholder"></div>
+
+    <div class="card shadow mb-4">
+        <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+            <h6 class="m-0 font-weight-bold text-primary">All Promo Codes</h6>
+            <div>
+                <form id="searchForm" class="d-none d-sm-inline-block form-inline mr-auto ml-md-3 my-2 my-md-0 mw-100 navbar-search">
+                    <div class="input-group">
+                        <input type="text" id="searchString" name="searchString" value="@initialSearchString" class="form-control bg-light border-0 small" placeholder="Search..." aria-label="Search">
+                        <div class="input-group-append">
+                            <button class="btn btn-primary" type="submit">
+                                <i class="fas fa-search fa-sm"></i>
+                            </button>
+                        </div>
+                    </div>
+                </form>
+                <a href="@Url.Action("Create", "Promo", new { area = "Admin" })" class="btn btn-primary btn-sm ml-2">
+                    <i class="fas fa-plus mr-1"></i> Add New Code
+                </a>
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-bordered table-dark text-white" id="promoCodesTable" width="100%" cellspacing="0">
+                    <thead>
+                        <tr>
+                            <th>
+                                <!-- Các data-* attributes giúp JS biết cách sắp xếp cho cột này -->
+                                <a href="#" class="sort-link" data-sortdefault="code_asc" data-sortalternate="code_desc">
+                                    Code <i class="fas fa-sort ml-1"></i>
+                                </a>
+                            </th>
+                            <th>Coins</th>
+                            <th>
+                                <a href="#" class="sort-link" data-sortdefault="date_asc" data-sortalternate="date_desc">
+                                    Expiry Date <i class="fas fa-sort ml-1"></i>
+                                </a>
+                            </th>
+                            <th>Status</th>
+                            <th>
+                                <a href="#" class="sort-link" data-sortdefault="usage_asc" data-sortalternate="usage_desc">
+                                    Usage <i class="fas fa-sort ml-1"></i>
+                                </a>
+                            </th>
+                            <th>
+                                <a href="#" class="sort-link" data-sortdefault="active_true" data-sortalternate="active_false">
+                                    Active <i class="fas fa-sort ml-1"></i>
+                                </a>
+                            </th>
+                            <th>Created</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="promoCodesTableBody">
+                        <tr>
+                            <td colspan="8" class="text-center">Loading data...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <nav aria-label="Promo code pagination">
+                <ul class="pagination justify-content-center" id="paginationContainer">
+                </ul>
+            </nav>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <script>
+        // Truyền các giá trị từ Razor vào một object toàn cục cho promo.js sử dụng
+        window.promoPageConfig = {
+            initialSearchString: "@Html.Raw(JavaScriptEncoder.Default.Encode(initialSearchString))",
+            initialSortOrder: "@Html.Raw(JavaScriptEncoder.Default.Encode(initialSortOrder))",
+            apiUrl: "@Url.Content("~/api/Admin/PromoApi")",
+            tempDataSuccessMessage: "@Html.Raw(JavaScriptEncoder.Default.Encode(tempDataSuccess))",
+            editUrlTemplate: "@Url.Action("Edit", "Promo", new { area = "Admin", id = "-PROMO_ID-" })",
+            deleteUrlTemplate: "@Url.Action("Delete", "Promo", new { area = "Admin", id = "-PROMO_ID-" })"
+        };
+    </script>
+    <script src="~/js/promo.js" asp-append-version="true"></script> @* Load promo.js AFTER config and AFTER jQuery is loaded via _Layout *@
+}

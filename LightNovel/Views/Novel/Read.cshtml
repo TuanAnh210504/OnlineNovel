@@ -1,0 +1,471 @@
+﻿@using System.Security.Claims
+@{
+    ViewData["Title"] = "Read Chapter";
+}
+
+<div class="container my-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="/">Home</a></li>
+            <li class="breadcrumb-item"><a href="#" id="novelLink">Novel</a></li>
+            <li class="breadcrumb-item"><a href="#" id="chaptersLink">Chapters</a></li>
+            <li class="breadcrumb-item active" id="chapterTitleBreadcrumb">Loading Chapter...</li>
+        </ol>
+    </nav>
+
+    <div class="card shadow mb-4">
+        <div class="card-header">
+            <h2 class="mb-0" id="chapterTitle">Loading...</h2>
+        </div>
+        <div class="card-body">
+            <div class="d-flex justify-content-between mb-4 align-items-center">
+                <div>
+                    <button id="startReadingBtn" class="btn btn-success me-2">
+                        <i class="bi bi-play-circle"></i> Start Reading
+                    </button>
+                    <span id="readingTimer" class="badge bg-secondary" style="font-size: 1rem; display:none;">
+                        <i class="bi bi-clock"></i> <span id="timerValue">00:00</span>
+                    </span>
+                </div>
+                <div class="btn-group">
+                    <a href="#" id="prevChapter" class="btn btn-outline-primary disabled">
+                        <i class="bi bi-chevron-left"></i> Previous
+                    </a>
+                    <a href="#" id="chapterListLink" class="btn btn-outline-dark disabled">
+                        <i class="bi bi-grid"></i> List
+                    </a>
+                    <a href="#" id="nextChapter" class="btn btn-outline-primary disabled">
+                        Next <i class="bi bi-chevron-right"></i>
+                    </a>
+                </div>
+            </div>
+
+            <div class="chapter-content my-5" id="chapterContent">
+                <div class="text-center py-5">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                    <p class="mt-2 text-muted">Loading content...</p>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-between mt-4">
+                <a href="#" id="prevChapterBottom" class="btn btn-outline-primary disabled">
+                    <i class="bi bi-chevron-left"></i> Previous
+                </a>
+                <a href="#" id="novelDetailsLink" class="btn btn-outline-dark disabled">
+                    <i class="bi bi-book"></i> Novel Details
+                </a>
+                <a href="#" id="nextChapterBottom" class="btn btn-outline-primary disabled">
+                    Next <i class="bi bi-chevron-right"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow" id="commentsSection" style="display:none;">
+        <div class="card-header">
+            <h4 class="mb-0">Comments (<span id="commentCount">0</span>)</h4>
+        </div>
+        <div class="card-body">
+            <div id="commentFormContainer">
+                @* Comment form will be inserted here by JS if authenticated *@
+                <p class="text-muted">Loading comment form...</p>
+            </div>
+            <hr />
+            <div class="comment-list" id="commentsList">
+                <p class="text-muted">Loading comments...</p>
+            </div>
+            <nav aria-label="Page navigation" class="mt-4">
+                <div class="d-flex justify-content-center align-items-center">
+                    <ul class="pagination mb-0 me-3" id="commentsPagination"></ul>
+                    <div class="small text-muted" id="commentsPageInfo"></div>
+                </div>
+            </nav>
+        </div>
+    </div>
+    
+    <!-- Hidden Audio Element -->
+    <audio id="ttsAudioElement" style="display:none;"></audio>
+    
+    <!-- Floating Player (Optional, keeping it hidden or removing if replaced by top bar) -->
+    <div id="ttsPlayerContainer" style="display:none;">
+        <div class="spinner-border spinner-border-sm text-light" id="ttsSpinner" role="status" style="display:none;"></div>
+        <span id="ttsStatus" class="text-light small">Ready</span>
+        <button id="ttsPlayPauseBtn" class="btn btn-primary btn-sm rounded-circle">
+            <i class="bi bi-play-fill"></i>
+        </button>
+    </div>
+</div>
+
+@section Scripts {
+    @* Add AntiForgeryToken for the comment form JS will create/handle *@
+    @Html.AntiForgeryToken()
+    <script>
+        window.viewData = {
+            chapterId: @Json.Serialize((int)ViewData["ChapterId"])
+        };
+        window.authInfo = {
+            isAuthenticated: @Json.Serialize(User.Identity.IsAuthenticated),
+            isAdmin: @Json.Serialize(User.IsInRole("Admin")),
+            userId: @Json.Serialize(User.FindFirstValue(System.Security.Claims.ClaimTypes.NameIdentifier))
+        };
+    </script>
+    <script src="~/js/novel-view-manager.js" asp-append-version="true"></script>
+
+    <!-- TTS Logic -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            // --- Elements ---
+            const chapterContent = document.getElementById('chapterContent');
+            const playPauseBtn = document.getElementById('ttsPlayPauseBtn');
+            const audioPlayer = document.getElementById('ttsAudioElement');
+            const statusText = document.getElementById('ttsStatus');
+            const spinner = document.getElementById('ttsSpinner');
+            const startReadingBtn = document.getElementById('startReadingBtn');
+            const readingTimer = document.getElementById('readingTimer');
+            const timerValue = document.getElementById('timerValue');
+
+            // --- State ---
+            let paragraphs = [];
+            let currentIndex = -1;
+            let isPlaying = false;
+
+            // --- Session Management ---
+            let currentSessionId = 0;
+            let audioCache = {};
+            let pendingRequests = {};
+            let globalAbortController = new AbortController();
+
+            // --- Timer ---
+            let timerInterval = null;
+            let startTime = 0;
+
+            // 1. Initialize Content
+            const observer = new MutationObserver((mutations) => {
+                if (chapterContent.innerText.trim().length > 50 && !chapterContent.querySelector('.spinner-border')) {
+                    observer.disconnect();
+                    if (!chapterContent.classList.contains('tts-processed')) {
+                        processContent();
+                        chapterContent.classList.add('tts-processed');
+                    }
+                }
+            });
+            observer.observe(chapterContent, { childList: true, subtree: true });
+
+            function processContent() {
+                const text = chapterContent.innerText;
+                const lines = text.split('\n').filter(line => line.trim().length > 0); // .match(/[^.!?]+[.!?]+/g) || []; 
+                chapterContent.innerHTML = '';
+                paragraphs = [];
+
+                lines.forEach((line, index) => {
+                    const p = document.createElement('p');
+                    p.className = 'tts-paragraph';
+                    p.innerText = line;
+                    p.dataset.index = index;
+                    p.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        userClickedParagraph(index);
+                    });
+                    chapterContent.appendChild(p);
+                    paragraphs.push({ element: p, text: line });
+                });
+                document.getElementById('ttsPlayerContainer').style.display = 'flex';
+            }
+
+            // 2. Controls
+            startReadingBtn.addEventListener('click', togglePlayPause);
+            playPauseBtn.addEventListener('click', togglePlayPause);
+
+            function togglePlayPause() {
+                if (isPlaying) {
+                    userPaused();
+                } else {
+                    if (currentIndex === -1) currentIndex = 0;
+                    startNewSession(currentIndex);
+                }
+            }
+
+            function userClickedParagraph(index) {
+                startNewSession(index);
+            }
+
+            function startNewSession(index) {
+                // Stop everything
+                audioPlayer.pause();
+                currentSessionId++;
+                const mySessionId = currentSessionId;
+
+                // Kill Network
+                if (globalAbortController) globalAbortController.abort();
+                globalAbortController = new AbortController();
+
+                // Clear Pending
+                pendingRequests = {};
+
+                // Start
+                currentIndex = index;
+                isPlaying = true;
+                updateUI();
+                startTimer();
+
+                playSequence(index, mySessionId);
+            }
+
+            function userPaused() {
+                isPlaying = false;
+                audioPlayer.pause();
+                currentSessionId++;
+
+                // KILL NETWORK immediately
+                if (globalAbortController) globalAbortController.abort();
+                globalAbortController = new AbortController(); // Reset for next time
+
+                pendingRequests = {}; // Clear queue so we don't auto-resume
+
+                updateUI();
+                statusText.innerText = "Paused";
+                stopTimer();
+            }
+
+            // 3. Logic
+            async function playSequence(index, sessionId) {
+                if (sessionId !== currentSessionId) return;
+
+                if (index >= paragraphs.length) {
+                    finishReading();
+                    return;
+                }
+
+                highlightParagraph(index);
+
+                try {
+                    let blobUrl;
+
+                    if (audioCache[index]) {
+                        blobUrl = audioCache[index];
+                    } else {
+                        statusText.innerText = "Generating...";
+                        spinner.style.display = 'inline-block';
+                        blobUrl = await getAudioForIndex(index, sessionId);
+                    }
+
+                    if (sessionId !== currentSessionId || !isPlaying) return;
+
+                    playAudioBlob(blobUrl, index, sessionId);
+
+                } catch (e) {
+                    // Ignore AbortErrors (user pressed pause)
+                    if (e.name !== 'AbortError') {
+                        console.error("Sequence Error:", e);
+                        if (sessionId === currentSessionId) {
+                            statusText.innerText = "Error";
+                            userPaused();
+                        }
+                    }
+                }
+            }
+
+            // DEDUPLICATION LOGIC
+            function getAudioForIndex(index, sessionId) {
+                // 1. If in cache, return immediately
+                if (audioCache[index]) return Promise.resolve(audioCache[index]);
+
+                // 2. If already pending (deduplication), return existing promise
+                if (pendingRequests[index]) return pendingRequests[index];
+
+                // 3. Create new request
+                const text = paragraphs[index].text;
+                console.log(`[Session ${sessionId}] Requesting ${index}`);
+
+                const fetchPromise = fetchAudio(text, globalAbortController.signal)
+                    .then(blobUrl => {
+                        // Only save if session is still valid
+                        if (sessionId === currentSessionId) {
+                            audioCache[index] = blobUrl;
+                        }
+                        delete pendingRequests[index];
+                        return blobUrl;
+                    })
+                    .catch(err => {
+                        delete pendingRequests[index];
+                        throw err; // Propagate error up
+                    });
+
+                pendingRequests[index] = fetchPromise;
+                return fetchPromise;
+            }
+
+            function playAudioBlob(url, index, sessionId) {
+                if (sessionId !== currentSessionId) return;
+
+                statusText.innerText = `Reading #${index + 1}`;
+                spinner.style.display = 'none';
+
+                audioPlayer.src = url;
+                audioPlayer.play()
+                    .then(() => {
+                        // Prefetch Next 2
+                        triggerPrefetch(index + 1, sessionId);
+                        triggerPrefetch(index + 2, sessionId);
+                    })
+                    .catch(e => console.error("Play failed:", e));
+            }
+
+            function triggerPrefetch(index, sessionId) {
+                if (sessionId !== currentSessionId || index >= paragraphs.length || audioCache[index]) return;
+
+                // We do NOT await this. We just start it.
+                // getAudioForIndex handles the deduplication check.
+                getAudioForIndex(index, sessionId).catch(() => {});
+            }
+
+            async function fetchAudio(text, signal) {
+                const res = await fetch('/api/UserAPI/generate-audio', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ text: text }),
+                    signal: signal
+                });
+                if (!res.ok) throw new Error("API Error");
+                const blob = await res.blob();
+                return URL.createObjectURL(blob);
+            }
+
+            // 4. Events
+            audioPlayer.onended = () => {
+                if (isPlaying) {
+                    // Use GLOBAL id because we are continuing flow
+                    currentIndex++;
+                    playSequence(currentIndex, currentSessionId);
+                }
+            };
+
+            // 5. Helpers
+            function finishReading() {
+                userPaused();
+                statusText.innerText = "Finished";
+                currentIndex = -1;
+                updateUI();
+            }
+
+            function highlightParagraph(index) {
+                paragraphs.forEach(p => p.element.classList.remove('active-reading'));
+                if (paragraphs[index]) {
+                    paragraphs[index].element.classList.add('active-reading');
+                    paragraphs[index].element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+            }
+
+            function startTimer() {
+                readingTimer.style.display = 'inline-block';
+                if (!timerInterval) {
+                    if(startTime === 0) startTime = Date.now();
+                    timerInterval = setInterval(() => {
+                        const elapsed = Math.floor((Date.now() - startTime) / 1000);
+                        const m = Math.floor(elapsed / 60).toString().padStart(2, '0');
+                        const s = (elapsed % 60).toString().padStart(2, '0');
+                        timerValue.innerText = `${m}:${s}`;
+                    }, 1000);
+                }
+            }
+
+            function stopTimer() {
+                if (timerInterval) {
+                    clearInterval(timerInterval);
+                    timerInterval = null;
+                }
+            }
+
+            function updateUI() {
+                const icon = isPlaying ? '<i class="bi bi-pause-circle"></i> Pause' : '<i class="bi bi-play-circle"></i> Start Reading';
+                startReadingBtn.innerHTML = icon;
+                startReadingBtn.className = isPlaying ? 'btn btn-outline-warning me-2' : 'btn btn-success me-2';
+
+                playPauseBtn.innerHTML = isPlaying ? '<i class="bi bi-pause-fill"></i>' : '<i class="bi bi-play-fill"></i>';
+                if (isPlaying) {
+                    playPauseBtn.classList.remove('btn-primary');
+                    playPauseBtn.classList.add('btn-outline-primary');
+                } else {
+                    playPauseBtn.classList.add('btn-primary');
+                    playPauseBtn.classList.remove('btn-outline-primary');
+                }
+            }
+        });
+    </script>
+}
+
+<style>
+    .chapter-content {
+        white-space: pre-wrap;
+    }
+    
+    /* TTS Styles */
+    .tts-paragraph {
+        cursor: pointer;
+        padding: 5px;
+        border-radius: 4px;
+        transition: background-color 0.2s;
+    }
+    .tts-paragraph:hover {
+        background-color: rgba(110, 168, 254, 0.1);
+    }
+    .tts-paragraph.active-reading {
+        background-color: rgba(110, 168, 254, 0.3);
+        border-left: 4px solid #0d6efd;
+    }
+
+    #ttsPlayerContainer {
+        position: fixed;
+        bottom: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        background-color: #212529;
+        border: 1px solid #495057;
+        border-radius: 50px;
+        padding: 10px 20px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+        display: none; /* Hidden until content loaded */
+        align-items: center;
+        gap: 15px;
+        z-index: 1000;
+    }
+</style>
+
+<style>
+    .chapter-content {
+        white-space: pre-wrap;
+    }
+    
+    /* TTS Styles */
+    .tts-paragraph {
+        cursor: pointer;
+        padding: 5px;
+        border-radius: 4px;
+        transition: background-color 0.2s;
+    }
+    .tts-paragraph:hover {
+        background-color: rgba(110, 168, 254, 0.1);
+    }
+    .tts-paragraph.active-reading {
+        background-color: rgba(110, 168, 254, 0.3);
+        border-left: 4px solid #0d6efd;
+    }
+
+    #ttsPlayerContainer {
+        position: fixed;
+        bottom: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        background-color: #212529;
+        border: 1px solid #495057;
+        border-radius: 50px;
+        padding: 10px 20px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+        display: none; /* Hidden until content loaded */
+        align-items: center;
+        gap: 15px;
+        z-index: 1000;
+    }
+</style>

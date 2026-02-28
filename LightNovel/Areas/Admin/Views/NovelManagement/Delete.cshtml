@@ -1,0 +1,46 @@
+﻿@* Delete.cshtml - Admin/NovelManagement *@
+@{
+    ViewData["Title"] = "Delete Novel";
+    // ViewBag.NovelId is set by the controller and used by JS
+    // ViewBag.ReturnUrl is set by the controller for the cancel button
+    string returnUrl = ViewBag.ReturnUrl as string ?? Url.Action("Index");
+}
+
+<h2 class="text-white">@ViewData["Title"]</h2>
+<hr class="text-white" />
+
+<div id="deleteNovelErrorDisplay" class="alert alert-danger mt-2" style="display:none;"></div>
+
+<div class="alert alert-danger">
+    @* Changed from warning to danger for delete confirmation *@
+    <strong>Warning!</strong> Are you sure you want to delete the novel:
+    <strong id="novelTitleToDelete" class="d-block mt-2 fs-5"><em>(Loading novel title...)</em></strong>?
+    <p class="mt-2">This action will also delete all associated chapters, comments, reviews, and cannot be undone.</p>
+</div>
+
+<div class="mb-3 text-center">
+    <img id="novelCoverToDelete" src="/images/default-cover.jpg" alt="Novel Cover" style="width: 150px; height: auto; object-fit: cover; border: 1px solid #444;" />
+</div>
+
+<form id="deleteNovelForm">
+    @* The novelId is passed to initNovelDeletePage directly *@
+    @* This hidden input is for the returnUrl, which the JS will use *@
+    <input type="hidden" name="returnUrl" value="@returnUrl" />
+
+    <button type="submit" id="deleteNovelButton" class="btn btn-danger">
+        <i class="fas fa-trash"></i> Delete Permanently
+    </button>
+    <a id="cancelDeleteNovelBtn" href="@returnUrl" class="btn btn-secondary">
+        <i class="fas fa-times"></i> Cancel
+    </a>
+</form>
+
+@section Scripts {
+    <script src="~/js/admin-novel-management.js" asp-append-version="true"></script>
+    <script>
+        $(document).ready(function() {
+            // Pass the novelId from ViewBag to the init function
+            window.initNovelDeletePage(@ViewBag.NovelId);
+        });
+    </script>
+}

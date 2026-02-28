@@ -1,0 +1,117 @@
+﻿@{
+    ViewData["Title"] = "Search Novels";
+}
+<h2 class="text-white mb-4">@ViewData["Title"]</h2>
+<!-- Search and Sort Controls -->
+<link href="~/css/site.css" rel="stylesheet" />
+<div class="card bg-dark mb-4">
+    <div class="card-body">
+        <form id="searchForm" class="form-inline">
+            <div class="input-group input-group-sm mr-3 mb-2">
+                <input type="text"
+                       id="searchInput"
+                       class="form-control bg-secondary text-white"
+                       name="searchString"
+                       placeholder="Search...">
+            </div>
+            <div class="input-group input-group-sm mr-3 mb-2">
+                <select class="custom-select bg-secondary text-white" name="searchType">
+                    <option value="">Search By (Default is Title)</option>
+                    <option value="Title" selected>Title</option>
+                    <option value="Author">Author</option>
+                    <option value="ReleaseDateExact">Release Date (Exact)</option>
+                    <option value="ReleaseDateAfter">Release Date (After/Equal)</option>
+                    <option value="ReleaseDateBefore">Release Date (Before/Equal)</option>
+                </select>
+            </div>
+            <div class="input-group input-group-sm mr-3 mb-2">
+                <select class="custom-select bg-secondary text-white" name="sortOrder">
+                    <option value="">Sort By (Optional)</option>
+                    <option value="title_asc" selected>Title (A-Z)</option>
+                    <option value="title_desc">Title (Z-A)</option>
+                    <option value="author_asc">Author (A-Z)</option>
+                    <option value="author_desc">Author (Z-A)</option>
+                    <option value="date_asc">Release Date (Oldest)</option>
+                    <option value="date_desc">Release Date (Newest)</option>
+                    <option value="views_asc">Views (Lowest)</option>
+                    <option value="views_desc">Views (Highest)</option>
+                    <option value="rating_asc">Rating (Lowest)</option>
+                    <option value="rating_desc">Rating (Highest)</option>
+                </select>
+            </div>
+            <div class="input-group input-group-sm">
+                <button type="submit" class="btn btn-primary mr-2">Apply</button>
+                <button type="button" id="clear-search" class="btn btn-secondary">Clear</button>
+            </div>
+        </form>
+    </div>
+</div>
+<!-- Total Results Counter -->
+<p class="text-white">Total Novels: <span id="total-results">0</span></p>
+<!-- Genre Filter -->
+<div class="genre-filter-container mb-4">
+    <form id="genreForm" class="d-flex flex-wrap gap-2">
+        <div id="genre-filter-container">
+            <!-- Genre checkboxes will be loaded here dynamically -->
+        </div>
+    </form>
+</div>
+<!-- Sort Option Labels (column headers) -->
+<div class="sort-options bg-dark text-white p-2 mb-3 rounded">
+    <div class="row">
+        <div class="col-md-2">
+            <a href="#" class="sort-link" data-sort="title_asc">
+                Title <i class="fas fa-sort"></i>
+            </a>
+        </div>
+        <div class="col-md-2">
+            <a href="#" class="sort-link" data-sort="author_asc">
+                Author <i class="fas fa-sort"></i>
+            </a>
+        </div>
+        <div class="col-md-2">
+            <a href="#" class="sort-link" data-sort="date_asc">
+                Release Date <i class="fas fa-sort"></i>
+            </a>
+        </div>
+        <div class="col-md-2">
+            <a href="#" class="sort-link" data-sort="views_asc">
+                Views <i class="fas fa-sort"></i>
+            </a>
+        </div>
+        <div class="col-md-2">
+            <a href="#" class="sort-link" data-sort="rating_asc">
+                Rating <i class="fas fa-sort"></i>
+            </a>
+        </div>
+    </div>
+</div>
+<!-- No Results Message -->
+<p id="no-results-message" class="text-white d-none">No novels found matching your criteria.</p>
+<!-- Novel Cards Container -->
+<div id="novel-list">
+    <!-- Novel cards will be loaded here dynamically -->
+</div>
+<!-- Pagination Controls -->
+<nav aria-label="Page navigation" class="mt-4 d-none">
+    <div class="d-flex justify-content-center align-items-center">
+        <ul id="pagination" class="pagination mb-0 me-3">
+            <!-- Pagination links will be loaded here dynamically -->
+        </ul>
+        <!-- Go to Page Form -->
+        <form id="go-to-page-form" class="d-flex align-items-center go-to-page-form">
+            <div class="input-group">
+                <input type="number" name="page" class="form-control form-control-sm" min="1"
+                       placeholder="Page" aria-label="Go to page" style="width: 70px;">
+                <button class="btn btn-primary btn-sm" type="submit">Go</button>
+            </div>
+        </form>
+    </div>
+    <div class="text-center mt-2 text-white-50 small">
+        Page <span id="pagination-info">1 of 1</span>
+    </div>
+</nav>
+
+@section Scripts {
+    <script src="~/js/searchnovel.js"></script>
+}

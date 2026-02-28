@@ -1,0 +1,79 @@
+﻿@model X.PagedList.IPagedList<LightNovel.Models.UserBookmark>
+@using LightNovel.Helpers
+
+@{
+    ViewData["Title"] = "My Library";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/userLibrary.css" />
+}
+
+<partial name="_ProfileNav" model='ViewData["User"] as LightNovel.Models.ApplicationUser' />
+
+<div class="container mt-4">
+    <div class="mb-4">
+        <div class="d-flex justify-content-between align-items-center">
+            <h2 class="category-title text-white">My Library</h2>
+            <p class="text-light">Manage your favorite novels collection.</p>
+        </div>
+    </div>
+
+    <div id="libraryContent">
+        <div id="emptyLibraryMessage" style="display: none;">
+            <div class="alert alert-dark text-light border-secondary">
+                <i class="fas fa-info-circle me-2"></i> You haven't added any novels to your library yet.
+            </div>
+        </div>
+
+        <div id="libraryList">
+            <!-- Các mục sẽ được thêm bằng JavaScript -->
+        </div>
+    </div>
+
+    <div id="paginationContainer" class="mt-4">
+        <!-- Phân trang sẽ được tạo bằng JavaScript -->
+    </div>
+
+    <!-- Template cho mục bookmark -->
+    <template id="bookmarkItemTemplate">
+        <div class="card bg-dark text-white mb-3 update-card bookmark-card">
+            <div class="row g-0">
+                <div class="col-md-3 col-lg-2">
+                    <img src="" class="bookmark-cover img-fluid rounded-start h-100"
+                         alt="" style="object-fit: cover;" 
+                         onerror="this.src='/images/default-cover.jpg'">
+                </div>
+                <div class="col-md-9 col-lg-10">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <h5 class="bookmark-title card-title"></h5>
+                            <small class="bookmark-date text-secondary"></small>
+                        </div>
+                        
+                        <p class="bookmark-author card-text text-muted"></p>
+
+                        <div class="d-flex justify-content-between align-items-center">
+                            <a href="" class="bookmark-link btn btn-outline-info">
+                                <i class="fas fa-book me-1"></i> View Details
+                            </a>
+                            <button type="button" class="btn btn-outline-danger remove-bookmark">
+                                <i class="fas fa-trash me-1"></i> Remove
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </template>
+</div>
+
+@section Scripts {
+    <script src="~/js/userLibrary.js"></script>
+    <!-- Add the anti-forgery token to the page -->
+    @Html.AntiForgeryToken()
+}
+
+
+

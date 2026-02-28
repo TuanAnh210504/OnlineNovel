@@ -1,0 +1,412 @@
+﻿@using Microsoft.AspNetCore.Identity
+@using LightNovel.Models
+@using System.Security.Claims
+@inject SignInManager<ApplicationUser> SignInManager
+@inject UserManager<ApplicationUser> UserManager
+@inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
+@{
+    // var user = ViewData["User"] as ApplicationUser;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <title>@ViewData["Title"] - LightNovelLT</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="LightNovelLT - Your premier destination for light novel enthusiasts. Read, browse, and discover new stories.">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+
+    <!-- Bootstrap CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/dark-admin-theme.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/dark-theme.css" asp-append-version="true" />
+    @{
+        var tokens = Antiforgery.GetAndStoreTokens(Context);
+    }
+    <meta name="csrf-token" content="@tokens.RequestToken" />
+
+    @await RenderSectionAsync("Styles", required: false)
+
+    @Html.AntiForgeryToken()
+</head>
+<body class="d-flex flex-column min-vh-100">
+    <div id="toast-container"></div>
+
+    <header class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container-fluid px-4">
+            <a class="navbar-brand d-flex align-items-center" asp-area="" asp-controller="Home" asp-action="Index">
+                <img src="@Url.Content("~/images/Logo.jpg")" alt="LightNovelLT Logo" width="60" height="60" class="me-2" loading="lazy">
+                <span class="visually-hidden">Home</span>
+                <span>Light Novel LT</span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
+                    aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse justify-content-between" id="navbarNav">
+                <ul class="navbar-nav">
+                    <li class="nav-item">
+                        <a class="nav-link @(ViewContext.RouteData.Values["Action"]?.ToString() == "Search" ? "active" : "")"
+                           asp-area="" asp-controller="Home" asp-action="Search"
+                           aria-current="@(ViewContext.RouteData.Values["Action"]?.ToString() == "Search" ? "page" : null)">
+                            <i class="fa fa-search me-1"></i> Search & Browsing
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link @(ViewContext.RouteData.Values["Action"]?.ToString() == "Ranking" ? "active" : "")"
+                           asp-area="" asp-controller="Home" asp-action="Ranking"
+                           aria-current="@(ViewContext.RouteData.Values["Action"]?.ToString() == "Ranking" ? "page" : null)">
+                            <i class="fa fa-chart-line me-1"></i> Ranking
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link @(ViewContext.RouteData.Values["Action"]?.ToString() == "RecentlyUpdated" ? "active" : "")"
+                           asp-area="" asp-controller="Home" asp-action="RecentlyUpdated"
+                           aria-current="@(ViewContext.RouteData.Values["Action"]?.ToString() == "RecentlyUpdated" ? "page" : null)">
+                            <i class="fa fa-bell me-1"></i> Recently Updated
+                        </a>
+                    </li>
+                </ul>
+
+                <ul class="navbar-nav align-items-center">
+                    <li class="nav-item dropdown me-2">
+                        <a class="nav-link dropdown-toggle" href="#" id="languageDropdown" role="button"
+                           data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="fas fa-globe me-1"></i> Translate (Google)
+                        </a>
+                        <div class="dropdown-menu dropdown-menu-end bg-dark p-3" aria-labelledby="languageDropdown" style="min-width: 280px;">
+                            <div id="customTranslateElement" class="custom-translate-widget">
+                            </div>
+                        </div>
+                    </li>
+
+                    @if (SignInManager.IsSignedIn(User))
+                    {
+                        <li class="nav-item me-3">
+                            <a class="nav-link" asp-area="" asp-controller="Wallet" asp-action="Index">
+                                <i class="fa fa-coins text-warning me-1"></i>
+                                <span class="text-warning"><span id="layoutUserCoins">--</span> Coins</span>
+                            </a>
+                        </li>
+                        <li class="nav-item me-3">
+                            <button type="button" class="btn btn-outline-primary btn-sm my-1" data-bs-toggle="modal" data-bs-target="#redeemCodeModalGlobal">
+                                <i class="fas fa-gift me-1"></i> Redeem Code
+                            </button>
+                        </li>
+
+                        <li class="nav-item" id="layoutAdminPanelLink" style="display:none;">
+                            <a class="nav-link text-warning" asp-controller="Admin" asp-action="Index">
+                                <i class="fa fa-user-shield me-1"></i> Admin Panel
+                            </a>
+                        </li>
+
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button"
+                               data-bs-toggle="dropdown" aria-expanded="false" style="color: blueviolet;">
+                                <img id="layoutUserProfileImage" src="/images/default-avatar.png" alt="User" width="24" height="24" class="rounded-circle me-1" />
+                                <span id="layoutUserDisplayName">@User.Identity?.Name</span>
+                                <span class="visually-hidden">User menu</span>
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end bg-dark" aria-labelledby="userDropdown">
+                                <li>
+                                    <a class="dropdown-item text-light" asp-area="Identity" asp-page="/Account/Manage/Index">
+                                        <i class="fa fa-user me-2"></i> Account Settings
+                                    </a>
+                                </li>
+                                <li><hr class="dropdown-divider bg-secondary"></li>
+                                <li>
+                                    <a class="dropdown-item text-light" asp-area="" asp-controller="User" asp-action="Index">
+                                        <i class="fa fa-bookmark me-2"></i> Profile Settings & Bookmarks
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item text-light" asp-area="" asp-controller="User" asp-action="TtsSettings">
+                                        <i class="fas fa-robot me-2"></i> AI TTS Settings
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item text-light" asp-area="" asp-controller="Wallet" asp-action="Index">
+                                        <i class="fa fa-coins me-2"></i> My Wallet
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item text-light" asp-area="" asp-controller="Wallet" asp-action="MyLibrary">
+                                        <i class="fa fa-book me-2"></i> My Library
+                                    </a>
+                                </li>
+                                <li><hr class="dropdown-divider bg-secondary"></li>
+                                <li>
+                                    <form asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })" method="post" class="d-inline">
+                                        <button type="submit" class="dropdown-item text-light">
+                                            <i class="fa fa-sign-out-alt me-2"></i> Logout
+                                        </button>
+                                    </form>
+                                </li>
+                            </ul>
+                        </li>
+                    }
+                    else
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link" asp-area="Identity" asp-page="/Account/Login">
+                                <i class="fa fa-sign-in-alt me-1"></i> Login
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-area="Identity" asp-page="/Account/Register">
+                                <i class="fa fa-user-plus me-1"></i> Register
+                            </a>
+                        </li>
+                    }
+                </ul>
+            </div>
+        </div>
+    </header>
+
+    <main id="main-content" class="container-fluid flex-grow-1 p-4">
+        @RenderBody()
+    </main>
+
+    <footer class="bg-dark text-white py-4 mt-auto">
+        <div class="container-fluid px-4">
+            <h2 class="h5 mb-3">Contact Information</h2>
+            <div class="row justify-content-center">
+                <div class="col-md-4 mb-3 mb-md-0">
+                    <p class="mb-1">Owner: Đinh Xuân Lộc</p>
+                    <p class="mb-1">Email: locdinh@gmail.com</p>
+                </div>
+                <div class="col-md-4">
+                    <p class="mb-1">Owner: Nguyễn Hữu Thọ</p>
+                    <p class="mb-1">Email: nguyenhuutho@gmail.com</p>
+                </div>
+                <div class="col-md-4">
+                    <p class="mb-1">Owner: Nguyễn Tuấn Anh</p>
+                    <p class="mb-1">Email:nta21052004@gmail.com</p>
+                </div>
+            </div>
+            <p class="mt-3 mb-0">© @DateTime.UtcNow.Year LightNovelLT. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Redeem Code Modal -->
+    <div class="modal fade" id="redeemCodeModalGlobal" tabindex="-1" aria-labelledby="redeemCodeModalGlobalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content bg-dark text-light">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="redeemCodeModalGlobalLabel">Redeem Promo Code</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="globalLayoutRedeemPromoCodeForm">
+                        <div id="globalLayoutRedeemMessagesModal" class="mb-2"></div>
+                        <div class="input-group">
+                            <input type="text" name="promoCode" class="form-control bg-dark text-light border-secondary" placeholder="Enter promo code..." required>
+                            <button class="btn btn-primary" type="submit" id="globalRedeemSubmitButton">
+                                <i class="fas fa-gift me-1"></i> Redeem
+                            </button>
+                        </div>
+                        <small class="form-text text-muted mt-2">
+                            Enter a valid promo code to receive bonus NovelCoins.
+                        </small>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script src="~/js/gtranslate-helpers.js" asp-append-version="true"></script>
+    <script src="~/js/enhanced-translate-widget.js" asp-append-version="true"></script>
+
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            document.body.classList.add('loaded');
+
+            window.authInfo = {
+                isAuthenticated: @SignInManager.IsSignedIn(User).ToString().ToLower(),
+                isAdmin: @((SignInManager.IsSignedIn(User) && User.IsInRole("Admin")).ToString().ToLower()),
+                userId: '@(SignInManager.IsSignedIn(User) ? User.FindFirstValue(ClaimTypes.NameIdentifier) : "")',
+                userDisplayName: '@(SignInManager.IsSignedIn(User) ? ((await UserManager.GetUserAsync(User))?.DisplayName ?? User.Identity.Name) : "")',
+                userProfileImage: '@(SignInManager.IsSignedIn(User) ? ((await UserManager.GetUserAsync(User))?.ProfileImage ?? "/images/default-avatar.png") : "/images/default-avatar.png")'
+            };
+
+            console.log("Layout.cshtml - window.authInfo generated:", window.authInfo);
+
+            if (typeof SiteLayoutManager !== 'undefined' && SiteLayoutManager.init) {
+                console.log("Initializing SiteLayoutManager from _Layout.cshtml");
+                SiteLayoutManager.init();
+            } else {
+                console.warn("SiteLayoutManager not found or init function missing in _Layout.cshtml.");
+            }
+        });
+    </script>
+</body>
+</html>
+
+<style>
+    /* Custom styles from your original file - kept as is */
+    body {
+        background-color: #1a1a1a;
+        color: #ffffff;
+        transition: opacity 0.3s ease;
+    }
+
+        body:not(.loaded) {
+            opacity: 0;
+        }
+
+        body.loaded {
+            opacity: 1;
+        }
+
+    .dropdown-menu {
+        background-color: #343a40;
+        border: 1px solid #495057;
+    }
+
+    .dropdown-item {
+        color: #adb5bd !important;
+    }
+
+        .dropdown-item:hover,
+        .dropdown-item:focus {
+            background-color: #495057;
+            color: #ffffff !important;
+        }
+
+    .table-dark {
+        --bs-table-bg: #2d2d2d;
+        --bs-table-striped-bg: #343434;
+        --bs-table-hover-bg: #404040;
+    }
+
+    .nav-link {
+        transition: color 0.2s ease;
+    }
+
+        .nav-link:hover {
+            color: #6ea8fe !important;
+        }
+
+    footer {
+        border-top: 2px solid #6c757d;
+    }
+
+    /* Redeem Code Button Styling */
+    .btn-outline-primary {
+        color: #6ea8fe;
+        border-color: #6ea8fe;
+    }
+
+        .btn-outline-primary:hover {
+            color: #212529;
+            background-color: #6ea8fe;
+            border-color: #6ea8fe;
+        }
+
+    /* Modal Styling */
+    .modal-content {
+        border: 1px solid #495057;
+    }
+
+    .modal-header {
+        border-bottom: 1px solid #495057;
+    }
+
+    .modal-footer {
+        border-top: 1px solid #495057;
+    }
+
+    /* Custom language selector styling */
+    .custom-translate-widget {
+        color: #ffffff;
+    }
+
+    .language-item {
+        border: none;
+        border-radius: 4px;
+        transition: background-color 0.2s ease;
+    }
+
+    /* Animation for page transitions */
+    .page-transition {
+        animation: fadeIn 0.3s ease-in-out;
+    }
+
+    @@keyframes fadeIn {
+        from {
+            opacity: 0;
+        }
+
+        to {
+            opacity: 1;
+        }
+    }
+
+    /* Enhanced search bar styling */
+    .form-control:focus {
+        border-color: #6ea8fe;
+        box-shadow: 0 0 0 0.25rem rgba(110, 168, 254, 0.25);
+    }
+
+    /* Improved language dropdown */
+    #customTranslateElement {
+        min-width: 200px;
+    }
+
+    /* Hide Google Translate toolbar */
+    .goog-te-banner-frame {
+        display: none !important;
+    }
+
+    body {
+        top: 0 !important;
+    }
+    /* Maximize menu space by adjusting padding */
+    .navbar .container-fluid {
+        padding-left: 15px !important;
+        padding-right: 15px !important;
+    }
+
+    /* Further reduce padding on nav items for more compact menu */
+    .navbar-nav .nav-item .nav-link {
+        padding-left: 0.75rem;
+        padding-right: 0.75rem;
+    }
+
+    /* Custom responsive adjustments */
+    @@media (min-width: 992px) {
+        .navbar-brand {
+            margin-right: 1rem; /* Reduce logo right margin */
+        }
+        /* Make the navbar items take less space */
+        .navbar-nav {
+            margin-left: -0.5rem;
+        }
+            /* Right-aligned nav items adjustment */
+            .navbar-nav.align-items-center {
+                margin-right: -0.5rem;
+            }
+    }
+
+    /* For smaller screens, ensure dropdown menus don't overflow */
+    @@media (max-width: 991.98px) {
+        .dropdown-menu-end {
+            right: 0;
+            left: auto;
+        }
+    }
+</style>

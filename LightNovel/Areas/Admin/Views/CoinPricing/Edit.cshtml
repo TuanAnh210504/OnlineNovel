@@ -1,0 +1,124 @@
+﻿@model LightNovel.Models.CoinPricingTier
+@{
+    ViewData["Title"] = "Edit Pricing Tier";
+}
+
+<div class="container-fluid">
+    <h2 class="mt-4">Edit Pricing Tier</h2>
+
+    <div class="card mb-4">
+        <div class="card-header">
+            <i class="fas fa-edit mr-1"></i>
+            Edit Coin Pricing Tier
+        </div>
+        <div class="card-body">
+            <div id="validationSummary" class="text-danger"></div>
+
+            <form id="editForm">
+                <input type="hidden" id="id" value="@Model.Id" />
+                <input type="hidden" id="createdAt" value="@Model.CreatedAt.ToString("o")" />
+
+                <div class="form-group">
+                    <label for="name" class="control-label text-white">Name</label>
+                    <input id="name" name="name" class="form-control" value="@Model.Name" />
+                    <span class="text-danger field-validation" data-for="name"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="minimumAmount" class="control-label text-white">Minimum Amount</label>
+                    <input id="minimumAmount" name="minimumAmount" class="form-control" value="@Model.MinimumAmount" />
+                    <span class="text-danger field-validation" data-for="minimumAmount"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="pricePerCoin" class="control-label text-white">Price Per Coin</label>
+                    <div class="input-group">
+                        <input id="pricePerCoin" name="pricePerCoin" class="form-control" value="@Model.PricePerCoin" />
+                        <div class="input-group-append">
+                            <span class="input-group-text text-white">VND</span>
+                        </div>
+                    </div>
+                    <span class="text-danger field-validation" data-for="pricePerCoin"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="description" class="control-label text-white">Description</label>
+                    <textarea id="description" name="description" class="form-control" rows="3">@Model.Description</textarea>
+                    <span class="text-danger field-validation" data-for="description"></span>
+                </div>
+
+                <div class="form-group form-check">
+                    <label class="form-check-label text-white">
+                        <input id="isActive" name="isActive" type="checkbox" class="form-check-input" @(Model.IsActive ? "checked" : "") />
+                        Active
+                    </label>
+                </div>
+
+                <div class="form-group">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> Save
+                    </button>
+                    <a asp-action="Index" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i> Back to List
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.getElementById("editForm").addEventListener("submit", function (e) {
+            e.preventDefault();
+
+            // Clear previous validation
+            document.getElementById("validationSummary").innerHTML = "";
+            document.querySelectorAll(".field-validation").forEach(el => el.innerText = "");
+
+            const id = document.getElementById("id").value;
+            const data = {
+                id: parseInt(id),
+                name: document.getElementById("name").value,
+                minimumAmount: parseInt(document.getElementById("minimumAmount").value),
+                pricePerCoin: parseFloat(document.getElementById("pricePerCoin").value),
+                description: document.getElementById("description").value,
+                isActive: document.getElementById("isActive").checked,
+                createdAt: document.getElementById("createdAt").value
+            };
+
+            fetch(`/api/admin/CoinPricingApi/${id}`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(data)
+            })
+            .then(async res => {
+                if (res.ok) {
+                    window.location.href = '/Admin/CoinPricing';
+                } else if (res.status === 400) {
+                    const errorData = await res.json();
+                    showValidationErrors(errorData.errors || {});
+                } else {
+                    throw new Error("Unexpected error");
+                }
+            })
+            .catch(err => {
+                document.getElementById("validationSummary").innerText = "An error occurred: " + err.message;
+            });
+        });
+
+        function showValidationErrors(errors) {
+            for (const field in errors) {
+                const span = document.querySelector(`.field-validation[data-for="${field.toLowerCase()}"]`);
+                if (span) {
+                    span.innerText = errors[field].join(", ");
+                } else {
+                    const summary = document.getElementById("validationSummary");
+                    summary.innerHTML += `<div>${errors[field].join(", ")}</div>`;
+                }
+            }
+        }
+    </script>
+}

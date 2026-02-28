@@ -1,0 +1,109 @@
+﻿@{
+    ViewData["Title"] = "Pricing Tier Details";
+    // Lấy id từ route hoặc query string (ví dụ id được truyền vào ViewData hoặc ViewBag)
+    var tierId = ViewData["Id"] ?? 0;
+}
+
+<div class="container-fluid">
+    <h2 class="mt-4">Pricing Tier Details</h2>
+
+    <div class="card mb-4">
+        <div class="card-header">
+            <i class="fas fa-info-circle mr-1"></i>
+            Tier Details
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <dl class="row">
+                        <dt class="col-sm-4">Tier Name</dt>
+                        <dd class="col-sm-8 text-white" id="tier-name">Loading...</dd>
+
+                        <dt class="col-sm-4">Minimum Amount</dt>
+                        <dd class="col-sm-8 text-white" id="tier-minimumAmount">Loading...</dd>
+
+                        <dt class="col-sm-4">Price Per Coin</dt>
+                        <dd class="col-sm-8 text-white" id="tier-pricePerCoin">Loading...</dd>
+                    </dl>
+                </div>
+                <div class="col-md-6">
+                    <dl class="row">
+                        <dt class="col-sm-4">Status</dt>
+                        <dd class="col-sm-8 text-white" id="tier-status">Loading...</dd>
+
+                        <dt class="col-sm-4">Created At</dt>
+                        <dd class="col-sm-8 text-white" id="tier-createdAt">Loading...</dd>
+
+                        <dt class="col-sm-4">Last Updated</dt>
+                        <dd class="col-sm-8 text-white" id="tier-lastUpdated">Loading...</dd>
+                    </dl>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-12 text-white">
+                    <dt>Description</dt>
+                    <dd id="tier-description">Loading...</dd>
+                </div>
+            </div>
+
+            <div class="mt-4">
+                <a href="#" id="edit-link" class="btn btn-warning">
+                    <i class="fas fa-edit"></i> Edit
+                </a>
+                <a asp-action="Index" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Back to List
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const tierId = @tierId; // Lấy id từ server để JS gọi API
+            if (!tierId) {
+                alert("Không có ID để hiển thị chi tiết.");
+                return;
+            }
+
+            fetch(`/api/admin/CoinPricingApi/${tierId}`)
+                .then(response => {
+                    if (!response.ok) throw new Error("Không tìm thấy dữ liệu.");
+                    return response.json();
+                })
+                .then(data => {
+                    // Cập nhật DOM
+                    document.getElementById("tier-name").textContent = data.name;
+                    document.getElementById("tier-minimumAmount").textContent = data.minimumAmount;
+                    document.getElementById("tier-pricePerCoin").textContent = data.pricePerCoin + " VND";
+
+                    const statusElem = document.getElementById("tier-status");
+                    if (data.isActive) {
+                        statusElem.innerHTML = '<span class="badge badge-success">Active</span>';
+                    } else {
+                        statusElem.innerHTML = '<span class="badge badge-danger">Inactive</span>';
+                    }
+
+                    // Format ngày
+                    const createdAt = new Date(data.createdAt);
+                    const lastUpdated = new Date(data.lastUpdated);
+                    document.getElementById("tier-createdAt").textContent = createdAt.toLocaleString("vi-VN", {
+                        day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit"
+                    });
+                    document.getElementById("tier-lastUpdated").textContent = lastUpdated.toLocaleString("vi-VN", {
+                        day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit"
+                    });
+
+                    document.getElementById("tier-description").textContent = data.description;
+
+                    // Cập nhật link Edit
+                    document.getElementById("edit-link").setAttribute("href", `/Admin/CoinPricing/Edit/${data.id}`);
+                })
+                .catch(error => {
+                    alert("Lỗi khi tải dữ liệu: " + error.message);
+                });
+        });
+    </script>
+}

@@ -1,0 +1,29 @@
+﻿@{
+    ViewData["Title"] = "User Activity Log"; string userId = ViewBag.UserId as string;
+}
+<div class="container-fluid">
+    <h1 class="mt-4">Activity Log for <span id="pageUserDisplayName">User</span></h1>
+    <ol class="breadcrumb mb-4">
+        <li class="breadcrumb-item"><a asp-action="Index">Users</a></li>
+        <li class="breadcrumb-item"><a id="breadcrumbUserLink" href="#">User Details</a></li>
+        <li class="breadcrumb-item active">Activity Log</li>
+    </ol>
+    <div class="card mb-4">
+        <div class="card-header"><i class="fas fa-history"></i> Reading History</div>
+        <div class="card-body">
+            <div id="loadingIndicatorActivity" class="text-center" style="display:none;"><div class="spinner-border"></div></div>
+            <div id="errorDisplayActivity" class="alert alert-danger" style="display:none;"></div>
+            <div class="table-responsive">
+                <table class="table table-bordered table-dark text-white" width="100%">
+                    <thead><tr><th>Date</th><th>Novel</th><th>Chapter</th></tr></thead>
+                    <tbody id="activityLogTableBody"></tbody>
+                </table>
+            </div>
+            <nav id="paginationNavActivity"></nav>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <script src="~/js/admin-account-management.js" asp-append-version="true"></script>
+    <script>$(document).ready(function() { window.initActivityLogPage('@userId'); });</script>
+}
